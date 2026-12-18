@@ -41,7 +41,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
                 {s.name}{s.client_id ? `, ${clientName.get(s.client_id) ?? "client"}` : ""}
               </div>
               <div className="mt-0.5 text-sm leading-[1.4] text-ink-2 break-words">
-                {scheduleText(s)} ({basics.timeZone.split("/").pop()?.replace("_", " ")} time) to {s.recipients.join(", ")}
+                {scheduleText(s)}{s.send_on === "approval" ? "" : ` (${basics.timeZone.split("/").pop()?.replace("_", " ")} time)`} to {s.recipients.join(", ")}
               </div>
             </div>
             <span className={`${s.is_on ? "status status-ok" : "status"} flex-none`}>{s.is_on ? "On" : "Off"}</span>
@@ -82,14 +82,25 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
                   <input id="name" name="name" maxLength={80} placeholder="Daily results" className="field" />
                 </div>
                 <div className="flex flex-col gap-2">
-                  <label htmlFor="send_time" className="label">Time to send (company time)</label>
-                  <input id="send_time" name="send_time" type="time" required defaultValue="18:00" className="field" />
+                  <label htmlFor="send_on" className="label">When to send client results</label>
+                  <select id="send_on" name="send_on" defaultValue="approval" className="field" aria-describedby="when-help">
+                    <option value="approval">When the day&apos;s shifts are closed and approved</option>
+                    <option value="time">At a set time</option>
+                  </select>
+                </div>
+                <div className="flex flex-col gap-2">
+                  <label htmlFor="send_time" className="label">Set time (company time)</label>
+                  <input id="send_time" name="send_time" type="time" defaultValue="18:00" className="field" />
                 </div>
               </div>
               <div className="flex flex-col gap-2">
                 <label htmlFor="recipients" className="label">Send to</label>
                 <input id="recipients" name="recipients" required placeholder="name@client.com, you@victorysync.com" className="field" aria-describedby="rec-help" />
                 <div id="rec-help" className="hint">Separate addresses with commas.</div>
+              </div>
+              <div id="when-help" className="hint -mt-1">
+                On approval, the report goes out the moment a manager approves the last of that client&apos;s shifts for the day on the Hours screen.
+                The set time and days below are only used for &quot;At a set time&quot; and for the owner summary, which is checked once a day.
               </div>
               <fieldset className="m-0 flex flex-wrap gap-x-5 gap-y-2 border-0 p-0">
                 <legend className="label mb-2 p-0">Days</legend>

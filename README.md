@@ -30,7 +30,7 @@ Next.js (App Router, TypeScript) on Vercel, Supabase (Postgres, Auth, row level 
 6. **First owner:** `npm run bootstrap:owner -- you@example.com "Your Name"`
 7. **Run:** `npm run dev`, open http://localhost:3000 and log in with the owner email.
 
-On Vercel, set the same environment variables in the project settings, with `NEXT_PUBLIC_APP_URL` set to the live address, plus `CRON_SECRET` (any long random string). `vercel.json` asks Vercel to call `/api/cron/reports` once a day at 20:00 UTC (22:00 or 23:00 in Cairo), because the Hobby plan allows one run a day. The route sends each scheduled report once, if its send time has passed, and refuses any call without the secret. On a Pro plan change the schedule to `*/15 * * * *` and reports go out at their own send times.
+On Vercel, set the same environment variables in the project settings, with `NEXT_PUBLIC_APP_URL` set to the live address, plus `CRON_SECRET` (any long random string). `vercel.json` asks Vercel to call `/api/cron/reports` once a day at 20:00 UTC (22:00 or 23:00 in Cairo), because the Hobby plan allows one run a day. Client reports normally do not wait for it: they go out the moment a manager approves the last of that client's shifts for the day on the Hours screen. The daily run covers reports set to a fixed time, such as the owner summary; it sends each one once, if its send time has passed, and refuses any call without the secret. On a Pro plan change the schedule to `*/15 * * * *` and reports go out at their own send times.
 
 ## One-time imports
 

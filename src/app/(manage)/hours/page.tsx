@@ -7,9 +7,9 @@ import { requireArea } from "@/lib/auth";
 import { DAY_LABEL, dayState, worst, type DayKind, type DayState } from "@/lib/day-state";
 import { addDays, isoWeekday, periodFor } from "@/lib/pay-period";
 import { createClient } from "@/lib/supabase/server";
-import { getBasics, isScheduled, loadAbsences, loadAgents, loadShifts, shiftStarted } from "@/lib/team";
+import { getBasics, isScheduled, loadAbsences, loadAgents, loadShifts, shiftStarted, type ShiftRow } from "@/lib/team";
 import { clockTime, dayLabel, dayShort, hoursText, rangeLabel } from "@/lib/time";
-import { approveWeek, unlockWeek } from "./actions";
+import { approveShift, approveWeek, unlockWeek } from "./actions";
 
 export const metadata: Metadata = { title: "Hours" };
 
@@ -37,19 +37,25 @@ function cellText(s: DayState): string {
 export default async function HoursPage({ searchParams }: PageProps<"/hours">) {
   const viewer = await requireArea("hours");
   const basics = await getBasics();
-  const { week, error } = await searchParams;
+  const { week, error, ok } = await searchParams;
   const thisWeek = addDays(basics.today, 1 - isoWeekday(basics.today));
   const weekStart = typeof week === "string" && /^\d{4}-\d{2}-\d{2}$/.test(week) && isoWeekday(week) === 1 ? week : thisWeek;
   const weekEnd = addDays(weekStart, 6);
   const allDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
 
   const supabase = await createClient();
-  const [agents, shifts, absences, { data: lock }, { data: pending }] = await Promise.all([
+  const [agents, shifts, absences, { data: lock }, { data: pending }, { data: waitingRows }, { data: clientRows }] = await Promise.all([
     loadAgents(), loadShifts(weekStart, weekEnd), loadAbsences(weekStart, weekEnd),
     supabase.from("approved_weeks").select("week_start, approved_at, approved_by").eq("week_start", weekStart).maybeSingle(),
     supabase.from("time_corrections").select("id, agent_id, business_date, note, proposed_in, proposed_out, created_at")
       .eq("status", "pending").order("created_at"),
+    // Closed shifts no manager has approved yet, whatever week is on screen.
+    supabase.from("shift_hours").select("*").is("approved_at", null).not("clock_out", "is", null).eq("missed_clock_out", false)
+      .gte("business_date", addDays(basics.today, -21)).order("clock_in").limit(40),
+    supabase.from("clients").select("id, name"),
   ]);
+  const waiting = (waitingRows ?? []) as ShiftRow[];
+  const clientName = new Map((clientRows ?? []).map((c) => [c.id, c.name]));
 
   const canEdit = viewer.can("hours", true);
   const canApprove = canEdit && (viewer.role === "owner" || viewer.role === "manager");
@@ -92,6 +98,37 @@ export default async function HoursPage({ searchParams }: PageProps<"/hours">) {
       </PageHeader>
 
       {typeof error === "string" ? <div className="notice notice-bad" role="alert">{error}</div> : null}
+      {typeof ok === "string" ? <div className="notice notice-ok" role="status">{ok}</div> : null}
+
+      {waiting.length ? (
+        <div className="glass flex flex-col gap-2.5 p-[22px]">
+          <div className="mx-1 mb-1">
+            <h2 className="m-0 text-xl font-semibold tracking-[-0.01em]">Shifts to approve</h2>
+            <div className="hint mt-1">A client&apos;s report goes out as soon as all of its shifts for the day are closed and approved.</div>
+          </div>
+          {waiting.map((s) => (
+            <div key={s.id} className="tile flex flex-wrap items-center gap-x-4 gap-y-2.5 px-4 py-3.5">
+              <div className="min-w-0 flex-[3_1_240px]">
+                <div className="text-[15px] font-semibold break-words">
+                  {nameOf.get(s.agent_id) ?? "Agent"}, {dayLabel(s.business_date)}
+                </div>
+                <div className="mt-0.5 text-sm leading-[1.4] text-ink-2 break-words">
+                  {clockTime(s.clock_in, basics.timeZone)} to {clockTime(s.clock_out!, basics.timeZone)}, {hoursText(Number(s.worked_seconds))} worked
+                  {s.client_id ? `, ${clientName.get(s.client_id) ?? "client"}` : ", no client"}
+                </div>
+              </div>
+              <div className="flex flex-none flex-wrap gap-2">
+                {canEdit ? <Link href={`/hours/fix?agent=${s.agent_id}&date=${s.business_date}`} className="btn btn-secondary btn-sm">Fix</Link> : null}
+                {canApprove ? (
+                  <form action={approveShift.bind(null, s.id, weekStart)}>
+                    <SubmitButton className="btn btn-primary btn-sm" pending="Approving…">Approve</SubmitButton>
+                  </form>
+                ) : null}
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : null}
 
       {(pending ?? []).length ? (
         <div className="glass flex flex-col gap-2.5 p-[22px]">

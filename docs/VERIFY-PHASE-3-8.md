@@ -28,8 +28,9 @@ Use a test agent you invite yourself. Nothing from the mock-ups is seeded.
 2. Open the client: hours, shared metrics and health. Cost and profit show only to people who also have Payroll.
 3. **Edit > Public page.** Give it an address (for example `usp`) and switch it on. Open `/r/usp` in a private window: results only, no login, no pay, cost or profit. Switch it off: the page says it is not available.
 4. **Users > Invite**, role Client viewer, pick the client. Log in as them: they land on their client's results and cannot open anything else.
-5. **Reports > New report.** A daily client report with your own email as the recipient. **Preview**, then **Send now**. The send is listed underneath.
-6. The owner's daily summary is made the same way (owner only).
+5. **Reports > New report.** A daily client report with your own email as the recipient, left on "When the day's shifts are closed and approved". **Preview**, then **Send now**. The send is listed underneath.
+6. **Report on approval.** As an agent assigned to that client, clock in, log some numbers, clock out. As a manager open **Hours**: the shift is under "Shifts to approve". **Approve** it. The message says who the report was sent to, and it arrives within a minute. With two agents on the client, the report waits until both shifts are approved. An open shift or a missed clock-out cannot be approved. Changing an approved shift's times takes the approval away.
+7. The owner's daily summary is made the same way (owner only) and is sent at a set time.
 
 ## Phase 6: Billing
 

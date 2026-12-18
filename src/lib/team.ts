@@ -128,6 +128,8 @@ export type ShiftRow = {
   break_seconds: number;
   on_break: boolean;
   worked_seconds: number;
+  /** Set when a manager has approved the shift. Missing on a database that predates shift approval. */
+  approved_at?: string | null;
 };
 
 export async function loadShifts(from: string, to: string, agentId?: string): Promise<ShiftRow[]> {

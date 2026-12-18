@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireArea } from "@/lib/auth";
 import { addDays, isoWeekday } from "@/lib/pay-period";
+import { sendApprovalReports } from "@/lib/reports";
 import { createClient } from "@/lib/supabase/server";
 import { getBasics } from "@/lib/team";
 import { zonedToUtc } from "@/lib/time";
@@ -67,6 +68,32 @@ export async function fixDay(_prev: FormState, form: FormData): Promise<FormStat
   revalidatePath("/hours", "layout");
   revalidatePath("/agents", "layout");
   redirect(`/hours?week=${addDays(v.date, 1 - isoWeekday(v.date))}`);
+}
+
+/**
+ * Approves one closed shift. When that was the last of the client's shifts for the day
+ * still waiting, the client's "on approval" reports go out straight away.
+ */
+export async function approveShift(shiftId: string, weekStart: string): Promise<void> {
+  const viewer = await requireArea("hours", true);
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("approve_shift", { p_shift: shiftId });
+  revalidatePath("/hours", "layout");
+  revalidatePath("/today");
+  const back = `/hours?week=${weekStart}`;
+  if (error) redirect(`${back}&error=${encodeURIComponent(error.message)}`);
+
+  const result = data as { client_id: string | null; business_date: string; waiting: number };
+  let note = "Shift approved.";
+  if (result.client_id && result.waiting > 0) {
+    note = `Shift approved. ${result.waiting} more shift${result.waiting === 1 ? "" : "s"} for this client that day to approve before the report goes out.`;
+  } else if (result.client_id) {
+    const { sentTo, problems } = await sendApprovalReports(result.client_id, result.business_date, viewer.id);
+    revalidatePath("/reports");
+    if (problems.length) redirect(`${back}&error=${encodeURIComponent(`Shift approved, but the report could not be sent: ${problems[0]}. Send it from Reports.`)}`);
+    if (sentTo.length) note = `Shift approved. Report sent to ${sentTo.join(", ")}.`;
+  }
+  redirect(`${back}&ok=${encodeURIComponent(note)}`);
 }
 
 export async function approveWeek(weekStart: string): Promise<void> {

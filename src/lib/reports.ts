@@ -4,11 +4,14 @@ import { esc, layout, p, rowsTable, sendEmail } from "@/lib/email";
 import { breakdown, formatValue } from "@/lib/metric-math";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { env } from "@/lib/env";
 import { dayLabel, hoursText, money, rangeLabel } from "@/lib/time";
 
 export type Schedule = {
   id: string; name: string; kind: "client_daily" | "owner_summary"; client_id: string | null;
   recipients: string[]; send_time: string; days: number[]; is_on: boolean; last_sent_on: string | null;
+  /** "time": at the send time on the chosen days. "approval": when the client's shifts for the day are closed and approved. */
+  send_on?: "time" | "approval";
 };
 
 export type Built = { subject: string; html: string; text: string; date: string };
@@ -110,7 +113,8 @@ export async function buildReport(schedule: Pick<Schedule, "kind" | "client_id">
   });
   const page = parsePage(data);
   if (error || !page) throw new Error(error?.message ?? "Could not read this client's results");
-  return clientReport(page);
+  // The report is for the day asked for, which is not always the day it is sent (a shift can be approved the next morning).
+  return clientReport({ ...page, today });
 }
 
 /** Sends a built report to every recipient. Returns an error message instead of throwing. */
@@ -123,8 +127,50 @@ export async function deliver(built: Built, recipients: string[]): Promise<strin
   }
 }
 
-/** "Every workday at 18:00" */
-export function scheduleText(s: Pick<Schedule, "days" | "send_time">): string {
+/**
+ * Sends one scheduled report for a day, at most once: the day is claimed first, so two
+ * runs at the same moment cannot both send it, and released again if the send fails.
+ */
+export async function sendScheduled(s: Schedule, date: string, sentBy: string | null): Promise<{ id: string; sent?: boolean; skipped?: boolean; error?: string | null; recipients: string[] }> {
+  const admin = createAdminClient();
+  const claim = await admin.from("report_schedules").update({ last_sent_on: date })
+    .eq("id", s.id).or(`last_sent_on.is.null,last_sent_on.lt.${date}`).select("id");
+  if (!claim.data?.length) return { id: s.id, skipped: true, recipients: s.recipients };
+
+  let subject = s.name;
+  let problem: string | null;
+  try {
+    const built = await buildReport(s, "system", env.appUrl, date);
+    subject = built.subject;
+    problem = await deliver(built, s.recipients);
+  } catch (e) {
+    problem = (e as Error).message;
+  }
+  await admin.from("report_sends").insert({
+    schedule_id: s.id, business_date: date, recipients: s.recipients, subject, status: problem ? "failed" : "sent", error: problem, sent_by: sentBy,
+  });
+  if (problem) await admin.from("report_schedules").update({ last_sent_on: s.last_sent_on }).eq("id", s.id);
+  return { id: s.id, sent: !problem, error: problem, recipients: s.recipients };
+}
+
+/**
+ * Called when a client's last waiting shift for a day is approved: sends every report
+ * for that client that is set to go out on approval. Returns who it went to and any problem.
+ */
+export async function sendApprovalReports(clientId: string, date: string, sentBy: string): Promise<{ sentTo: string[]; problems: string[] }> {
+  const admin = createAdminClient();
+  const { data } = await admin.from("report_schedules").select("*")
+    .eq("kind", "client_daily").eq("client_id", clientId).eq("is_on", true).eq("send_on", "approval");
+  const results = await Promise.all(((data ?? []) as Schedule[]).map((s) => sendScheduled(s, date, sentBy)));
+  return {
+    sentTo: [...new Set(results.filter((r) => r.sent).flatMap((r) => r.recipients))],
+    problems: results.flatMap((r) => (r.error ? [r.error] : [])),
+  };
+}
+
+/** "Every workday at 18:00", or when it goes out on approval. */
+export function scheduleText(s: Pick<Schedule, "days" | "send_time" | "send_on">): string {
+  if (s.send_on === "approval") return "As soon as the day's shifts are closed and approved";
   const names = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   const days = [...s.days].sort();
   const which = days.join() === "1,2,3,4,5" ? "Every workday" : days.length === 7 ? "Every day" : days.map((d) => names[d - 1]).join(", ");

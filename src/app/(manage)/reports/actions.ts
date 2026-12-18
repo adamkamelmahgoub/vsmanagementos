@@ -21,18 +21,21 @@ export async function addSchedule(form: FormData): Promise<void> {
   const bad = recipients.find((r) => !EMAIL.test(r));
   if (bad) finish("/reports", `"${bad}" is not an email address.`);
   if (recipients.length > 20) finish("/reports", "A report can go to 20 people at most.");
-  const time = field(form, "send_time");
-  if (!/^\d{2}:\d{2}$/.test(time)) finish("/reports", "Choose the time to send it.");
-  const days = form.getAll("days").map(Number).filter((d) => d >= 1 && d <= 7);
+  // Client results go out on approval unless a set time is chosen. The owner summary is always timed.
+  const onApproval = kind === "client_daily" && field(form, "send_on") !== "time";
+  const time = field(form, "send_time") || "18:00";
+  if (!onApproval && !/^\d{2}:\d{2}$/.test(time)) finish("/reports", "Choose the time to send it.");
+  const picked = form.getAll("days").map(Number).filter((d) => d >= 1 && d <= 7);
+  const days = onApproval && !picked.length ? [1, 2, 3, 4, 5, 6, 7] : picked;
   if (!days.length) finish("/reports", "Choose at least one day.");
   const name = field(form, "name") || (kind === "owner_summary" ? "Owner daily summary" : "Daily results");
 
   const supabase = await createClient();
   const { error } = await supabase.from("report_schedules").insert({
-    name, kind, client_id: kind === "client_daily" ? client : null, recipients, send_time: time, days,
+    name, kind, client_id: kind === "client_daily" ? client : null, recipients, send_time: time, days, send_on: onApproval ? "approval" : "time",
   });
   revalidatePath("/reports");
-  finish("/reports", error?.message, "Report created. It sends itself from now on.");
+  finish("/reports", error?.message, onApproval ? "Report created. It goes out as soon as the client's shifts for a day are closed and approved." : "Report created. It sends itself from now on.");
 }
 
 export async function toggleSchedule(id: string, on: boolean): Promise<void> {
