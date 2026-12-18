@@ -13,7 +13,7 @@ function clientHost(request: NextRequest): string | null {
   const host = (request.headers.get("host") ?? "").toLowerCase().split(":")[0];
   const app = (process.env.NEXT_PUBLIC_APP_URL ?? "").replace(/^https?:\/\//, "").split(/[/:]/)[0].toLowerCase();
   const m = /^([a-z0-9][a-z0-9-]{1,60})\.victorysync\.com$/.exec(host);
-  if (!m || host === app || ["www", "app", "os", "join"].includes(m[1])) return null;
+  if (!m || host === app || ["www", "app", "os", "join", "dash"].includes(m[1])) return null;
   return m[1];
 }
 
