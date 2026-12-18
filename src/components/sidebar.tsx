@@ -31,7 +31,7 @@ function NavList({ groups, user }: { groups: NavGroup[]; user: { name: string; r
           {initials(user.name)}
         </div>
         <div className="min-w-0 flex-1 text-sm leading-[1.3] font-semibold">
-          <div className="truncate">{user.name}</div>
+          <div className="break-words">{user.name}</div>
           <div className="text-[13px] font-normal text-ink-2">{user.role}</div>
         </div>
         <form action="/auth/signout" method="post">
