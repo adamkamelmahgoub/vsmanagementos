@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { requireArea, requireOwner } from "@/lib/auth";
+import { requireArea, requireOwner, requireStaff } from "@/lib/auth";
 import { sendInvite } from "@/lib/email";
 import { AREAS, ROLES, switchAllowed, type Role } from "@/lib/permissions";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -18,10 +18,13 @@ const inviteSchema = z.object({
 });
 
 export async function inviteUser(_prev: FormState, form: FormData): Promise<FormState> {
-  const viewer = await requireArea("users", true);
+  const viewer = await requireStaff();
   const parsed = inviteSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const { full_name, email, role } = parsed.data;
+  const viaUsers = viewer.can("users", true);
+  const viaAgents = role === "agent" && viewer.can("agents", true) && viewer.role !== "team_lead";
+  if (!viaUsers && !viaAgents) return { error: "You cannot add this kind of user." };
   if (role === "owner" && viewer.role !== "owner") return { error: "Only the owner can add another owner." };
 
   const supabase = await createClient();
@@ -30,6 +33,7 @@ export async function inviteUser(_prev: FormState, form: FormData): Promise<Form
 
   const { data: existing } = await admin.from("profiles").select("id, status").eq("email", email).maybeSingle();
   if (existing && existing.status !== "removed") return { error: "That email already has a login." };
+  if (existing && !viaUsers) return { error: "That email belonged to a removed user. Ask the owner to bring them back in Users." };
 
   if (existing) {
     // A removed user is brought back, so their history stays in one place.
@@ -59,7 +63,9 @@ export async function inviteUser(_prev: FormState, form: FormData): Promise<Form
     sent = false;
   }
   revalidatePath("/users");
-  redirect(`/users/${id}?invited=${sent ? "sent" : "failed"}`);
+  revalidatePath("/agents", "layout");
+  if (role === "agent" && !viaUsers) redirect(`/agents/${id}/edit`);
+  redirect(role === "agent" && form.get("from") === "agents" ? `/agents/${id}/edit` : `/users/${id}?invited=${sent ? "sent" : "failed"}`);
 }
 
 export async function resendInvite(id: string): Promise<void> {

@@ -97,9 +97,9 @@ describe("client viewer", () => {
 });
 
 describe("manager, finance and team lead", () => {
-  it("manager cannot see other users by default, but reads settings", async () => {
+  it("manager sees agents and team leads but no other staff by default, and reads settings", async () => {
     const rows = await as(db, manager, (q) => q<{ id: string }>("select id from public.profiles"));
-    expect(rows.map((r) => r.id)).toEqual([manager]);
+    expect(rows.map((r) => r.id).sort()).toEqual([manager, lead, agentA, agentB].sort());
     expect(await as(db, manager, (q) => q("select * from public.settings"))).toHaveLength(1);
     expect(await as(db, manager, (q) => q("update public.settings set company_name = 'x' returning id"))).toHaveLength(0);
   });

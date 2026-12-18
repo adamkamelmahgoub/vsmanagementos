@@ -9,7 +9,7 @@ Next.js (App Router, TypeScript) on Vercel, Supabase (Postgres, Auth, row level 
 | Phase | What | Status |
 | --- | --- | --- |
 | 1 | Foundation: design system, login by email code, roles and permissions, audit log, Settings, Users | Built, see [docs/VERIFY-PHASE-1.md](docs/VERIFY-PHASE-1.md) |
-| 2 | Agents, shifts, clock in and out, Hours, corrections, agent Today and Hours | Not started |
+| 2 | Agents, shifts, clock in and out, Hours, corrections, agent Today and Hours | Built, see [docs/VERIFY-PHASE-2.md](docs/VERIFY-PHASE-2.md) |
 | 3 | Pay periods, Payroll, bonus rules, payslips, agent Pay, Excel import | Not started |
 | 4 | Metrics engine, agent number entry, Activity, agent Results | Not started |
 | 5 | Clients, public results page, Reports, USP migration | Not started |

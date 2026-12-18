@@ -1,14 +1,14 @@
 "use client";
 
 import { useFormStatus } from "react-dom";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
-export function SubmitButton({ children, className = "btn btn-primary", pending = "Saving…" }: {
-  children: ReactNode; className?: string; pending?: string;
+export function SubmitButton({ children, className = "btn btn-primary", pending = "Saving…", style }: {
+  children: ReactNode; className?: string; pending?: string; style?: CSSProperties;
 }) {
   const status = useFormStatus();
   return (
-    <button className={className} disabled={status.pending}>
+    <button className={className} style={style} disabled={status.pending}>
       {status.pending ? pending : children}
     </button>
   );

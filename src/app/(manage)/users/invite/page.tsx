@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/page-header";
-import { requireArea } from "@/lib/auth";
+import { redirect } from "next/navigation";
+import { requireStaff } from "@/lib/auth";
 import { ROLE_LABEL, ROLES, type Role } from "@/lib/permissions";
 import { InviteForm } from "./invite-form";
 
@@ -15,15 +16,22 @@ const HINT: Record<Role, string> = {
   client_viewer: "Sees their own client's results and reports only.",
 };
 
-export default async function InvitePage() {
-  const viewer = await requireArea("users", true);
+export default async function InvitePage({ searchParams }: PageProps<"/users/invite">) {
+  const viewer = await requireStaff();
+  const { role } = await searchParams;
+  const viaUsers = viewer.can("users", true);
+  const viaAgents = viewer.can("agents", true) && viewer.role !== "team_lead";
+  if (!viaUsers && !viaAgents) redirect("/today");
+  const fromAgents = role === "agent";
+
+  // Without Users access, only agents can be added.
   const roles = ROLES
-    .filter((r) => r !== "owner" || viewer.role === "owner")
+    .filter((r) => (viaUsers ? r !== "owner" || viewer.role === "owner" : r === "agent"))
     .map((r) => ({ value: r, label: ROLE_LABEL[r], hint: HINT[r] }));
   return (
     <>
-      <PageHeader title="Invite user" subtitle="Users" />
-      <InviteForm roles={roles} />
+      <PageHeader title={fromAgents || !viaUsers ? "Add agent" : "Invite user"} subtitle={fromAgents || !viaUsers ? "Agents" : "Users"} />
+      <InviteForm roles={roles} initial={fromAgents || !viaUsers ? "agent" : "agent"} from={fromAgents || !viaUsers ? "agents" : "users"} />
     </>
   );
 }

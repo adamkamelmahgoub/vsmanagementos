@@ -1,0 +1,99 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { requireArea } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
+
+export type FormState = { error?: string; ok?: string };
+
+const time = z.union([z.literal(""), z.string().regex(/^\d{2}:\d{2}$/, "Enter times as HH:MM.")]);
+
+const detailsSchema = z.object({
+  phone: z.string().trim().max(40),
+  daily_limit_hours: z.union([z.literal(""), z.coerce.number().gt(0, "The daily limit must be more than 0.").max(24)]),
+  shift_start: time,
+  shift_end: time,
+  shift_days: z.array(z.coerce.number().int().min(1).max(7)),
+  team_lead_id: z.union([z.literal(""), z.uuid()]),
+  client_id: z.union([z.literal(""), z.literal("new"), z.uuid()]),
+  new_client: z.string().trim().max(120),
+});
+
+export async function saveAgent(id: string, _prev: FormState, form: FormData): Promise<FormState> {
+  await requireArea("agents", true);
+  const parsed = detailsSchema.safeParse({ ...Object.fromEntries(form), shift_days: form.getAll("shift_days") });
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const v = parsed.data;
+  const supabase = await createClient();
+
+  let clientId: string | null = v.client_id === "" || v.client_id === "new" ? null : v.client_id;
+  if (v.client_id === "new") {
+    if (!v.new_client) return { error: "Enter the new client's name." };
+    const { data: found } = await supabase.from("clients").select("id").ilike("name", v.new_client).maybeSingle();
+    if (found) clientId = found.id;
+    else {
+      const { data, error } = await supabase.from("clients").insert({ name: v.new_client }).select("id").single();
+      if (error) return { error: error.message };
+      clientId = data.id;
+    }
+  }
+
+  const { data, error } = await supabase.from("agents").update({
+    phone: v.phone || null,
+    daily_limit_hours: v.daily_limit_hours === "" ? null : v.daily_limit_hours,
+    shift_start: v.shift_start || null,
+    shift_end: v.shift_end || null,
+    shift_days: [...new Set(v.shift_days)].sort((a, b) => a - b),
+    team_lead_id: v.team_lead_id || null,
+  }).eq("id", id).select("id");
+  if (error) return { error: error.message };
+  if (!data?.length) return { error: "You cannot change this agent." };
+
+  const assign = await supabase.rpc("set_agent_client", { p_agent: id, p_client: clientId });
+  if (assign.error) return { error: assign.error.message };
+
+  revalidatePath("/agents", "layout");
+  redirect(`/agents/${id}`);
+}
+
+const paySchema = z.object({
+  hourly_rate_egp: z.union([z.literal(""), z.coerce.number().min(0, "The rate cannot be negative.").max(100000)]),
+  payout_method: z.string().trim().max(120),
+});
+
+export async function savePay(id: string, _prev: FormState, form: FormData): Promise<FormState> {
+  await requireArea("payroll", true);
+  const parsed = paySchema.safeParse(Object.fromEntries(form));
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const supabase = await createClient();
+  const { error } = await supabase.from("agent_pay").upsert({
+    agent_id: id,
+    hourly_rate_egp: parsed.data.hourly_rate_egp === "" ? null : parsed.data.hourly_rate_egp,
+    payout_method: parsed.data.payout_method || null,
+  }, { onConflict: "agent_id" });
+  if (error) return { error: error.message };
+  revalidatePath("/agents", "layout");
+  return { ok: "Saved." };
+}
+
+export async function setLogin(id: string, on: boolean): Promise<void> {
+  await requireArea("agents", true);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_agent_login", { p_agent: id, p_on: on });
+  revalidatePath("/agents", "layout");
+  redirect(error ? `/agents/${id}?error=${encodeURIComponent(error.message)}` : `/agents/${id}`);
+}
+
+export async function addNote(id: string, _prev: FormState, form: FormData): Promise<FormState> {
+  await requireArea("agents", true);
+  const body = String(form.get("body") ?? "").trim();
+  if (!body) return { error: "Write the note first." };
+  if (body.length > 2000) return { error: "Keep the note under 2000 characters." };
+  const supabase = await createClient();
+  const { error } = await supabase.from("agent_notes").insert({ agent_id: id, body });
+  if (error) return { error: error.message };
+  revalidatePath(`/agents/${id}`);
+  return { ok: "Note added." };
+}
