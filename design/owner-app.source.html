@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Victory Sync management</title>
+<script src="ee28e632-269c-4183-a6e5-9ec087ade015"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2JL7SUc.woff2) format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa0ZL7SUc.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2ZL7SUc.woff2) format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1pL7SUc.woff2) format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2pL7SUc.woff2) format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa25L7SUc.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("d6f0d33e-123d-4591-a098-e2c0ed52aea0") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2JL7SUc.woff2) format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa0ZL7SUc.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2ZL7SUc.woff2) format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1pL7SUc.woff2) format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2pL7SUc.woff2) format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa25L7SUc.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("d6f0d33e-123d-4591-a098-e2c0ed52aea0") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2JL7SUc.woff2) format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa0ZL7SUc.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2ZL7SUc.woff2) format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1pL7SUc.woff2) format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2pL7SUc.woff2) format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa25L7SUc.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("d6f0d33e-123d-4591-a098-e2c0ed52aea0") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2JL7SUc.woff2) format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa0ZL7SUc.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2ZL7SUc.woff2) format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1pL7SUc.woff2) format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2pL7SUc.woff2) format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa25L7SUc.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("d6f0d33e-123d-4591-a098-e2c0ed52aea0") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+</style>
+<style>
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter',system-ui,sans-serif;color:#14142B;-webkit-font-smoothing:antialiased}
+button,input{font-family:inherit}button{cursor:pointer;transition:background .15s,transform .15s}
+a{color:#14142B}a:hover{color:#4F3BE0}
+.g{background:linear-gradient(135deg,rgba(255,255,255,.74),rgba(255,255,255,.44));-webkit-backdrop-filter:blur(36px) saturate(190%);backdrop-filter:blur(36px) saturate(190%);border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.3),0 22px 60px rgba(40,35,110,.16)}
+.w{background:rgba(255,255,255,.55);border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(40,35,110,.05)}
+.p{border:0;border-radius:999px;background:linear-gradient(180deg,#6B57F5,#4F3BE0);color:#fff;font-weight:600;font-size:15px;padding:0 22px;min-height:44px;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 8px 20px rgba(79,59,224,.32)}
+.p:hover{transform:translateY(-1px)}
+.s{border:1px solid rgba(255,255,255,.9);border-radius:999px;background:rgba(255,255,255,.75);color:#14142B;font-weight:600;font-size:15px;padding:0 20px;min-height:44px;box-shadow:inset 0 1px 0 #fff,0 4px 12px rgba(40,35,110,.08)}
+.s:hover{background:rgba(255,255,255,.95)}
+.n{display:flex;align-items:center;gap:12px;border:0;border-radius:14px;padding:0 14px;min-height:44px;font-size:15px;font-weight:500;text-align:left;background:transparent;color:#33364A}
+.n:hover{background:rgba(255,255,255,.45)}
+.n.on{background:rgba(255,255,255,.9);color:#14142B;font-weight:600;box-shadow:inset 0 1px 0 #fff,0 6px 16px rgba(40,35,110,.10)}
+.k{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.8);color:#14142B;font-size:22px;line-height:1;box-shadow:inset 0 1px 0 #fff,0 4px 12px rgba(40,35,110,.08)}.k:hover{background:#fff}
+.sec{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#4B4E60;padding:12px 14px 4px}
+.h{border:0;background:transparent;color:#14142B;text-align:left;width:100%}.h:hover{background:rgba(255,255,255,.5)}
+.c{border-radius:28px;padding:22px;text-align:left;color:#14142B}.c:hover{transform:translateY(-2px)}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip}
+.t th,.t td{padding:16px 14px;text-align:left;font-size:15px;border-bottom:1px solid rgba(20,20,50,.08)}
+.t thead th{font-size:13px;font-weight:500;color:#4B4E60}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+@media (prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+</helmet>
+<div style="display:flex;flex-wrap:wrap;gap:18px;min-height:100vh;box-sizing:border-box;padding:18px;background:radial-gradient(60% 55% at 0% 0%,#7FA8FF 0%,rgba(127,168,255,0) 70%),radial-gradient(55% 50% at 100% 0%,#C58BFF 0%,rgba(197,139,255,0) 70%),radial-gradient(60% 55% at 100% 100%,#FF9E7A 0%,rgba(255,158,122,0) 70%),radial-gradient(55% 55% at 0% 100%,#5ED6C1 0%,rgba(94,214,193,0) 70%),radial-gradient(42% 40% at 52% 46%,#FFC6E6 0%,rgba(255,198,230,0) 70%),#E9ECF7">
+  <nav class="g" style="flex:1 1 210px;max-width:236px;box-sizing:border-box;padding:20px 12px 12px;border-radius:30px;display:flex;flex-direction:column;gap:3px">
+    <div style="display:flex;align-items:center;gap:10px;padding:0 10px 16px">
+      <div style="width:36px;height:36px;border-radius:11px;background:linear-gradient(180deg,#6B57F5,#4F3BE0);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 14px rgba(79,59,224,.3)">VS</div>
+      <div style="font-weight:600;font-size:16px;letter-spacing:-0.01em">Victory Sync</div>
+    </div>
+    <button class="n {{nav.home}}" sc-camel-on-click="{{goHome}}"><svg aria-hidden="true" width="19" height="19" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Today</button>
+    <div class="sec">Team</div>
+    <button class="n {{nav.team}}" sc-camel-on-click="{{goTeam}}"><svg aria-hidden="true" width="19" height="19" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"></path><circle cx="17.5" cy="9" r="2.5"></circle><path d="M17 14.2c2.7.3 4.5 2.3 4.5 5.3"></path></svg>Agents</button>
+    <button class="n {{nav.hours}}" sc-camel-on-click="{{goHours}}"><svg aria-hidden="true" width="19" height="19" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3.5 2"></path></svg>Hours</button>
+    <button class="n {{nav.pay}}" sc-camel-on-click="{{goPay}}"><svg aria-hidden="true" width="19" height="19" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"></rect><circle cx="12" cy="12" r="2.5"></circle></svg>Payroll</button>
+    <button class="n {{nav.activity}}" sc-camel-on-click="{{goActivity}}"><svg aria-hidden="true" width="19" height="19" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"></path></svg>Activity</button>
+    <button class="n {{nav.hiring}}" sc-camel-on-click="{{goHiring}}"><svg aria-hidden="true" width="19" height="19" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.5"></circle><path d="M3 20c0-3.6 3-6 7-6s7 2.4 7 6M19 7v6M16 10h6"></path></svg>Hiring</button>
+    <div class="sec">Business</div>
+    <button class="n {{nav.clients}}" sc-camel-on-click="{{goClients}}"><svg aria-hidden="true" width="19" height="19" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M14 10h5a1 1 0 0 1 1 1v10M2 21h20M8 8h2M8 12h2M8 16h2"></path></svg>Clients</button>
+    <button class="n {{nav.sales}}" sc-camel-on-click="{{goSales}}"><svg aria-hidden="true" width="19" height="19" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"></path></svg>Sales</button>
+    <button class="n {{nav.billing}}" sc-camel-on-click="{{goBilling}}"><svg aria-hidden="true" width="19" height="19" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h8l4 4v14H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Billing</button>
+    <button class="n {{nav.reports}}" sc-camel-on-click="{{goReports}}"><svg aria-hidden="true" width="19" height="19" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg>Reports</button>
+    <button class="n {{nav.metrics}}" sc-camel-on-click="{{goMetrics}}"><svg aria-hidden="true" width="19" height="19" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg>Metrics</button>
+    <div class="sec">Setup</div>
+    <button class="n {{nav.users}}" sc-camel-on-click="{{goUsers}}"><svg aria-hidden="true" width="19" height="19" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"></path></svg>Users</button>
+    <div class="w" style="margin-top:auto;display:flex;align-items:center;gap:10px;padding:10px">
+      <div style="width:36px;height:36px;flex:none;border-radius:50%;background:#14142B;color:#fff;font-weight:600;font-size:13px;display:flex;align-items:center;justify-content:center">AM</div>
+      <div style="font-size:14px;font-weight:600;line-height:1.3">Ahmed<br><span style="font-weight:400;font-size:13px;color:#4B4E60">Owner</span></div>
+    </div>
+  </nav>
+
+  <main style="flex:999 1 560px;min-width:0;box-sizing:border-box;padding:8px 6px 24px 4px;display:flex;flex-direction:column;gap:20px">
+    <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;padding:10px 6px 0">
+      <div>
+        <div style="font-size:14px;font-weight:500;color:#33364A">{{subtitle}}</div>
+        <h1 style="margin:4px 0 0;font-size:38px;font-weight:700;letter-spacing:-0.03em">{{title}}</h1>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+        <div class="g" style="border-radius:999px;display:flex;align-items:center;gap:8px;padding:0 16px;height:46px;box-sizing:border-box">
+          <svg aria-hidden="true" width="17" height="17" sc-camel-view-box="0 0 24 24" fill="none" stroke="#4B4E60" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+          <input type="search" aria-label="Search" placeholder="Search agents, clients" style="border:0;background:transparent;outline:0;font-size:15px;width:190px;color:#14142B">
+        </div>
+        <button class="p">New</button>
+      </div>
+    </div>
+
+    <sc-if value="{{isHome}}" hint-placeholder-val="{{true}}">
+      <div class="g" style="border-radius:28px;padding:8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr))">
+        <div style="padding:16px 20px"><div style="font-size:14px;color:#4B4E60">Working now</div><div style="font-size:32px;font-weight:600;letter-spacing:-0.02em;margin-top:4px">{{working}}<span style="font-size:17px;color:#4B4E60;font-weight:500"> of 6</span></div><div style="font-size:13px;color:#4B4E60;margin-top:2px">1 not in</div></div>
+        <div style="padding:16px 20px"><div style="font-size:14px;color:#4B4E60">Calls today</div><div style="font-size:32px;font-weight:600;letter-spacing:-0.02em;margin-top:4px">{{callsToday}}</div><div style="font-size:13px;color:#4B4E60;margin-top:2px">{{bookedToday}} booked</div></div>
+        <div style="padding:16px 20px"><div style="font-size:14px;color:#4B4E60">Hours this period</div><div style="font-size:32px;font-weight:600;letter-spacing:-0.02em;margin-top:4px">{{cycleHours}}</div><div style="font-size:13px;color:#4B4E60;margin-top:2px">Day 4 of 10</div></div>
+        <div style="padding:16px 20px"><div style="font-size:14px;color:#4B4E60">Payroll so far</div><div style="font-size:32px;font-weight:600;letter-spacing:-0.02em;margin-top:4px">{{totalPay}}<span style="font-size:17px;color:#4B4E60;font-weight:500"> EGP</span></div><div style="font-size:13px;color:#4B4E60;margin-top:2px">Ends Mon 28 Dec</div></div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start">
+        <div style="flex:3 1 420px;min-width:0;display:flex;flex-direction:column;gap:18px">
+          <div class="g" style="border-radius:28px;padding:22px;display:flex;flex-direction:column;gap:10px">
+            <h2 style="margin:0 4px 4px;font-size:20px;font-weight:600;letter-spacing:-0.01em">Needs you</h2>
+            <div class="w" style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:14px 16px">
+            <span aria-hidden="true" style="width:10px;height:10px;flex:none;border-radius:50%;background:#E5484D;box-shadow:0 0 0 4px rgba(229,72,77,.18)"></span>
+            <div style="flex:1 1 220px;min-width:0"><div style="font-size:16px;font-weight:600">Mariam has not clocked in</div><div style="font-size:14px;color:#4B4E60;margin-top:2px">Shift started at 13:30. No message from her.</div></div>
+            <button class="s" sc-camel-on-click="{{openMariam}}">Open</button>
+          </div>
+            <div class="w" style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:14px 16px">
+            <span aria-hidden="true" style="width:10px;height:10px;flex:none;border-radius:50%;background:#F5A524;box-shadow:0 0 0 4px rgba(245,165,36,.22)"></span>
+            <div style="flex:1 1 220px;min-width:0"><div style="font-size:16px;font-weight:600">2 days of hours look wrong</div><div style="font-size:14px;color:#4B4E60;margin-top:2px">Youssef over 8 hours on Wed. Karim has none on Thu.</div></div>
+            <button class="s" sc-camel-on-click="{{goHours}}">Review</button>
+          </div>
+            <div class="w" style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:14px 16px">
+            <span aria-hidden="true" style="width:10px;height:10px;flex:none;border-radius:50%;background:#4F3BE0;box-shadow:0 0 0 4px rgba(79,59,224,.18)"></span>
+            <div style="flex:1 1 220px;min-width:0"><div style="font-size:16px;font-weight:600">Pay period ends Mon 28 Dec</div><div style="font-size:14px;color:#4B4E60;margin-top:2px">6 workdays left. Payroll is calculated up to today.</div></div>
+            <button class="p" sc-camel-on-click="{{goPay}}">Payroll</button>
+          </div>
+          <div class="w" style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:14px 16px"><span aria-hidden="true" style="width:10px;height:10px;flex:none;border-radius:50%;background:#F5A524;box-shadow:0 0 0 4px rgba(245,165,36,.22)"></span><div style="flex:1 1 220px;min-width:0"><div style="font-size:16px;font-weight:600">Tied Limo pilot ends in 16 days</div><div style="font-size:14px;color:#4B4E60;margin-top:2px">Bookings are 1 under target. Send results before the review.</div></div><button class="s" sc-camel-on-click="{{openTied}}">Open</button></div>
+          <div class="w" style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:14px 16px"><span aria-hidden="true" style="width:10px;height:10px;flex:none;border-radius:50%;background:#30A46C;box-shadow:0 0 0 4px rgba(48,164,108,.2)"></span><div style="flex:1 1 220px;min-width:0"><div style="font-size:16px;font-weight:600">Room to sell USP a third seat</div><div style="font-size:14px;color:#4B4E60;margin-top:2px">Both agents are near their hour limit.</div></div><button class="s" sc-camel-on-click="{{openUsp}}">Open</button></div>
+          </div>
+          <div class="g" style="border-radius:28px;padding:22px 26px">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2 style="margin:0;font-size:20px;font-weight:600;letter-spacing:-0.01em">Team hours this week</h2><span style="font-size:14px;color:#4B4E60">149.5 h so far</span></div>
+            <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;align-items:end;height:170px;margin-top:14px">
+              <sc-for list="{{bars}}" as="b" hint-placeholder-count="4">
+                <div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;height:100%">
+                  <div style="font-size:14px;font-weight:600">{{b.val}}</div>
+                  <div style="width:100%;max-width:92px;height:{{b.h}};border-radius:14px;background:{{b.bg}};box-shadow:inset 0 1px 0 rgba(255,255,255,.45)"></div>
+                  <div style="font-size:13px;color:#4B4E60">{{b.day}}</div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+        <div style="flex:2 1 300px;min-width:0;display:flex;flex-direction:column;gap:18px">
+          <div class="g" style="border-radius:28px;padding:22px 14px 12px">
+            <h2 style="margin:0 10px 8px;font-size:20px;font-weight:600;letter-spacing:-0.01em">Live now</h2>
+            <sc-for list="{{agents}}" as="a" hint-placeholder-count="6">
+              <button class="h" sc-camel-on-click="{{a.open}}" style="display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:16px;min-height:54px">
+                <span style="width:38px;height:38px;flex:none;border-radius:50%;background:{{a.av}};font-weight:600;font-size:13px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.8)">{{a.initials}}</span>
+                <span style="flex:1;min-width:0"><span style="display:block;font-size:15px;font-weight:600">{{a.name}}</span><span style="display:block;font-size:13px;color:#4B4E60">{{a.nowText}}</span></span>
+                <span style="flex:none;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:#33364A"><span aria-hidden="true" style="width:8px;height:8px;border-radius:50%;background:{{a.dot}}"></span>{{a.stLabel}}</span>
+              </button>
+            </sc-for>
+          </div>
+          <div class="g" style="border-radius:28px;padding:22px 24px;display:flex;flex-direction:column;gap:16px">
+            <h2 style="margin:0;font-size:20px;font-weight:600;letter-spacing:-0.01em">Hours by client</h2>
+            <div><div style="display:flex;justify-content:space-between;font-size:15px"><span style="font-weight:500">Plumber outbound</span><span style="font-weight:600">59.2 h</span></div><div style="height:10px;border-radius:999px;background:rgba(255,255,255,.6);margin-top:8px;overflow:hidden"><div style="height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#7A66FF,#4F3BE0)"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:15px"><span style="font-weight:500">Unified Service Partners</span><span style="font-weight:600">52.5 h</span></div><div style="height:10px;border-radius:999px;background:rgba(255,255,255,.6);margin-top:8px;overflow:hidden"><div style="height:100%;width:89%;border-radius:999px;background:linear-gradient(90deg,#7A66FF,#4F3BE0)"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:15px"><span style="font-weight:500">Tied Limo</span><span style="font-weight:600">37.8 h</span></div><div style="height:10px;border-radius:999px;background:rgba(255,255,255,.6);margin-top:8px;overflow:hidden"><div style="height:100%;width:64%;border-radius:999px;background:linear-gradient(90deg,#7A66FF,#4F3BE0)"></div></div></div>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isTeam}}" hint-placeholder-val="{{false}}">
+      <div class="g" style="border-radius:28px;padding:8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))"><div style="padding:16px 20px"><div style="font-size:14px;color:#4B4E60">Spare hours this week</div><div style="font-size:26px;font-weight:600;letter-spacing:-0.02em;margin-top:4px">20</div><div style="font-size:13px;color:#4B4E60;margin-top:2px">Salma Kamal works 4 hour days</div></div><div style="padding:16px 20px"><div style="font-size:14px;color:#4B4E60">Top booker this week</div><div style="font-size:26px;font-weight:600;letter-spacing:-0.02em;margin-top:4px">Nour Ezzat</div><div style="font-size:13px;color:#4B4E60;margin-top:2px">11 meetings booked</div></div><div style="padding:16px 20px"><div style="font-size:14px;color:#4B4E60">Needs coaching</div><div style="font-size:26px;font-weight:600;letter-spacing:-0.02em;margin-top:4px">Karim Mostafa</div><div style="font-size:13px;color:#4B4E60;margin-top:2px">48 min idle today</div></div></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:18px">
+        <sc-for list="{{agents}}" as="a" hint-placeholder-count="6">
+          <button class="g c" sc-camel-on-click="{{a.open}}" style="display:flex;flex-direction:column;gap:18px">
+            <span style="display:flex;align-items:center;gap:12px;width:100%">
+              <span style="width:48px;height:48px;flex:none;border-radius:50%;background:{{a.av}};font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.8)">{{a.initials}}</span>
+              <span style="flex:1;min-width:0"><span style="display:block;font-size:17px;font-weight:600;letter-spacing:-0.01em">{{a.name}}</span><span style="display:block;font-size:14px;color:#4B4E60">{{a.client}}</span></span>
+              <span style="flex:none;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:#33364A"><span aria-hidden="true" style="width:8px;height:8px;border-radius:50%;background:{{a.dot}}"></span>{{a.stLabel}}</span>
+            </span>
+            <span class="w" style="display:flex;justify-content:space-between;gap:12px;width:100%;box-sizing:border-box;padding:12px 16px;font-size:13px;color:#4B4E60">
+              <span>Hours<br><span style="font-size:18px;font-weight:600;color:#14142B">{{a.cycle}}</span></span>
+              <span>Calls today<br><span style="font-size:18px;font-weight:600;color:#14142B">{{a.calls}}</span></span>
+              <span>Earned<br><span style="font-size:18px;font-weight:600;color:#14142B">{{a.total}}</span></span>
+            </span>
+          </button>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isProfile}}" hint-placeholder-val="{{false}}">
+      <button class="s" sc-camel-on-click="{{goTeam}}" style="align-self:flex-start">Back to agents</button>
+      <div style="display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start">
+        <div class="g" style="flex:1 1 300px;min-width:0;border-radius:28px;padding:24px;display:flex;flex-direction:column">
+          <div style="display:flex;align-items:center;gap:14px;padding-bottom:16px">
+            <div style="width:62px;height:62px;flex:none;border-radius:50%;background:{{sel.av}};font-weight:600;font-size:20px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.8)">{{sel.initials}}</div>
+            <div><div style="font-size:15px;color:#4B4E60">{{sel.client}}</div><div style="display:flex;align-items:center;gap:7px;font-size:14px;font-weight:500;margin-top:4px"><span aria-hidden="true" style="width:8px;height:8px;border-radius:50%;background:{{sel.dot}}"></span>{{sel.stLabel}}</div></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-top:1px solid rgba(20,20,50,.08);font-size:15px"><span style="color:#4B4E60">Hourly rate</span><span style="font-weight:600">{{sel.rate}} EGP</span></div>
+          <div style="display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-top:1px solid rgba(20,20,50,.08);font-size:15px"><span style="color:#4B4E60">Daily limit</span><span style="font-weight:600">8 hours</span></div>
+          <div style="display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-top:1px solid rgba(20,20,50,.08);font-size:15px"><span style="color:#4B4E60">Phone</span><span style="font-weight:600">[PHONE]</span></div>
+          <div style="display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-top:1px solid rgba(20,20,50,.08);font-size:15px"><span style="color:#4B4E60">Paid by</span><span style="font-weight:600">[PAYOUT METHOD]</span></div>
+          <div style="display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-top:1px solid rgba(20,20,50,.08);font-size:15px"><span style="color:#4B4E60">App login</span><span style="font-weight:600">On</span></div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;padding-top:12px">
+            <button class="s">Edit</button><button class="s">Change rate</button><button class="s">Turn off login</button>
+          </div>
+        </div>
+        <div style="flex:2 1 400px;min-width:0;display:flex;flex-direction:column;gap:18px">
+          <div class="g" style="border-radius:28px;padding:8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))">
+            <div style="padding:16px 20px"><div style="font-size:14px;color:#4B4E60">Hours this period</div><div style="font-size:28px;font-weight:600;letter-spacing:-0.02em;margin-top:4px">{{sel.cycle}}</div></div>
+            <div style="padding:16px 20px"><div style="font-size:14px;color:#4B4E60">Earned so far</div><div style="font-size:28px;font-weight:600;letter-spacing:-0.02em;margin-top:4px">{{sel.total}} EGP</div></div>
+            <div style="padding:16px 20px"><div style="font-size:14px;color:#4B4E60">Calls today</div><div style="font-size:28px;font-weight:600;letter-spacing:-0.02em;margin-top:4px">{{sel.calls}}</div></div>
+          </div>
+          <div class="g" style="border-radius:28px;padding:22px;display:flex;flex-direction:column;gap:10px">
+            <h2 style="margin:0 4px 4px;font-size:20px;font-weight:600;letter-spacing:-0.01em">Day by day</h2>
+            <sc-for list="{{sel.days}}" as="d" hint-placeholder-count="4">
+              <div class="w" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;font-size:15px">
+                <span>{{d.day}}</span>
+                <span style="display:flex;align-items:center;gap:8px;font-weight:600"><span aria-hidden="true" style="width:8px;height:8px;border-radius:50%;background:{{d.dot}}"></span>{{d.txt}}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isHours}}" hint-placeholder-val="{{false}}">
+      <div class="g" style="border-radius:28px;padding:10px 14px 6px;overflow-x:auto">
+        <sc-raw-table class="t" style="min-width:640px">
+          <sc-raw-thead><sc-raw-tr>
+            <sc-raw-th scope="col" style="width:30%">Agent</sc-raw-th><sc-raw-th scope="col" style="width:12%">Tue 15</sc-raw-th><sc-raw-th scope="col" style="width:12%">Wed 16</sc-raw-th><sc-raw-th scope="col" style="width:12%">Thu 17</sc-raw-th><sc-raw-th scope="col" style="width:12%">Fri 18</sc-raw-th><sc-raw-th scope="col" style="width:10%">Total</sc-raw-th><sc-raw-th scope="col" style="width:12%">Status</sc-raw-th>
+          </sc-raw-tr></sc-raw-thead>
+          <sc-raw-tbody>
+            <sc-raw-tr><sc-raw-th scope="row" style="font-weight:600">Omar Hassan</sc-raw-th><sc-raw-td>8.0</sc-raw-td><sc-raw-td>8.0</sc-raw-td><sc-raw-td>7.5</sc-raw-td><sc-raw-td>6.2</sc-raw-td><sc-raw-td style="font-weight:600">29.7</sc-raw-td><sc-raw-td style="color:#4B4E60">OK</sc-raw-td></sc-raw-tr>
+            <sc-raw-tr><sc-raw-th scope="row" style="font-weight:600">Nour Ezzat</sc-raw-th><sc-raw-td>8.0</sc-raw-td><sc-raw-td>8.0</sc-raw-td><sc-raw-td>8.0</sc-raw-td><sc-raw-td>5.5</sc-raw-td><sc-raw-td style="font-weight:600">29.5</sc-raw-td><sc-raw-td style="color:#4B4E60">OK</sc-raw-td></sc-raw-tr>
+            <sc-raw-tr><sc-raw-th scope="row" style="font-weight:600">Mariam Samir</sc-raw-th><sc-raw-td>6.0</sc-raw-td><sc-raw-td>7.0</sc-raw-td><sc-raw-td>8.0</sc-raw-td><sc-raw-td><span style="padding:5px 11px;border-radius:999px;background:rgba(229,72,77,.16);color:#8A1C14;font-weight:600;font-size:14px">Not in</span></sc-raw-td><sc-raw-td style="font-weight:600">21.0</sc-raw-td><sc-raw-td style="font-weight:600;color:#8A1C14">Not in</sc-raw-td></sc-raw-tr>
+            <sc-raw-tr><sc-raw-th scope="row" style="font-weight:600">Youssef Adel</sc-raw-th><sc-raw-td>8.0</sc-raw-td><sc-raw-td><span style="padding:5px 11px;border-radius:999px;background:rgba(245,165,36,.24);color:#633E00;font-weight:600;font-size:14px">8.5</span></sc-raw-td><sc-raw-td>8.0</sc-raw-td><sc-raw-td>7.0</sc-raw-td><sc-raw-td style="font-weight:600">31.5</sc-raw-td><sc-raw-td style="font-weight:600;color:#633E00">Over limit</sc-raw-td></sc-raw-tr>
+            <sc-raw-tr><sc-raw-th scope="row" style="font-weight:600">Salma Kamal</sc-raw-th><sc-raw-td>4.0</sc-raw-td><sc-raw-td>4.0</sc-raw-td><sc-raw-td>4.0</sc-raw-td><sc-raw-td>4.0</sc-raw-td><sc-raw-td style="font-weight:600">16.0</sc-raw-td><sc-raw-td style="color:#4B4E60">OK</sc-raw-td></sc-raw-tr>
+            <sc-raw-tr><sc-raw-th scope="row" style="font-weight:600">Karim Mostafa</sc-raw-th><sc-raw-td>8.0</sc-raw-td><sc-raw-td>7.0</sc-raw-td><sc-raw-td><span style="padding:5px 11px;border-radius:999px;background:rgba(245,165,36,.24);color:#633E00;font-weight:600;font-size:14px">None</span></sc-raw-td><sc-raw-td>6.8</sc-raw-td><sc-raw-td style="font-weight:600">21.8</sc-raw-td><sc-raw-td style="font-weight:600;color:#633E00">Missing</sc-raw-td></sc-raw-tr>
+          </sc-raw-tbody>
+        </sc-raw-table>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+        <button class="p">Approve week</button>
+        <button class="s">Fix an entry</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isPay}}" hint-placeholder-val="{{false}}">
+      <div class="g" style="border-radius:28px;padding:8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))">
+        <div style="padding:16px 20px"><div style="font-size:14px;color:#4B4E60">To pay so far</div><div style="font-size:32px;font-weight:600;letter-spacing:-0.02em;margin-top:4px">{{totalPay}}<span style="font-size:17px;color:#4B4E60;font-weight:500"> EGP</span></div></div>
+        <div style="padding:16px 20px"><div style="font-size:14px;color:#4B4E60">Approved</div><div style="font-size:32px;font-weight:600;letter-spacing:-0.02em;margin-top:4px">{{approvedCount}}<span style="font-size:17px;color:#4B4E60;font-weight:500"> of 6</span></div></div>
+        <div style="padding:16px 20px"><div style="font-size:14px;color:#4B4E60">Paid</div><div style="font-size:32px;font-weight:600;letter-spacing:-0.02em;margin-top:4px">{{paidCount}}<span style="font-size:17px;color:#4B4E60;font-weight:500"> of 6</span></div></div>
+      </div>
+      <div class="g" style="border-radius:28px;padding:8px 24px">
+        <sc-for list="{{agents}}" as="a" hint-placeholder-count="6">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid rgba(20,20,50,.08)">
+            <div style="flex:2 1 200px;min-width:0"><div style="font-size:16px;font-weight:600">{{a.name}}</div><div style="font-size:14px;color:#4B4E60">{{a.calc}}</div></div>
+            <div style="flex:1 1 120px;font-size:18px;font-weight:600;letter-spacing:-0.01em">{{a.total}} EGP</div>
+            <span style="flex:0 0 100px;display:flex;align-items:center;gap:7px;font-size:14px;font-weight:500;color:#33364A"><span aria-hidden="true" style="width:8px;height:8px;border-radius:50%;background:{{a.payDot}}"></span>{{a.payLabel}}</span>
+            <button class="{{a.btnCls}}" sc-camel-on-click="{{a.advance}}" style="flex:none;width:128px;padding:0">{{a.btn}}</button>
+          </div>
+        </sc-for>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:16px 0 10px">
+          <button class="p" sc-camel-on-click="{{approveAll}}">Approve everyone</button>
+          <button class="s">Add bonus or deduction</button>
+        </div>
+      </div>
+      <div class="g" style="border-radius:28px;padding:20px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:14px"><div style="flex:1 1 280px;min-width:0"><div style="font-size:17px;font-weight:600">Bonus rules</div><div style="font-size:14px;color:#4B4E60;margin-top:2px">300 EGP to the top booker each week on Plumber outbound. Added to payroll for you.</div></div><button class="s">Add rule</button></div>
+    </sc-if>
+
+    <sc-if value="{{isActivity}}" hint-placeholder-val="{{false}}">
+      <div class="g" style="border-radius:28px;padding:8px 24px">
+        <sc-for list="{{agents}}" as="a" hint-placeholder-count="6">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid rgba(20,20,50,.08)">
+            <div style="flex:2 1 200px;min-width:0"><div style="font-size:16px;font-weight:600">{{a.name}}</div><div style="font-size:14px;color:#4B4E60">{{a.client}}</div></div>
+            <div style="flex:2 1 160px;min-width:0"><div style="font-size:13px;color:#4B4E60">Calls <span style="font-size:18px;font-weight:600;color:#14142B">{{a.calls}}</span></div><div style="height:8px;border-radius:999px;background:rgba(255,255,255,.6);margin-top:6px;overflow:hidden"><div style="height:100%;width:{{a.callPct}};border-radius:999px;background:linear-gradient(90deg,#7A66FF,#4F3BE0)"></div></div></div>
+            <div style="flex:1 1 80px;font-size:13px;color:#4B4E60">Conversations<br><span style="font-size:18px;font-weight:600;color:#14142B">{{a.talk}}</span></div>
+            <div style="flex:1 1 70px;font-size:13px;color:#4B4E60">Booked<br><span style="font-size:18px;font-weight:600;color:#14142B">{{a.booked}}</span></div>
+            <div style="flex:1 1 70px;font-size:13px;color:#4B4E60">Hours<br><span style="font-size:18px;font-weight:600;color:#14142B">{{a.today}}</span></div>
+            <div style="flex:1 1 70px;font-size:13px;color:#4B4E60">Idle<br><span style="font-size:18px;font-weight:600;color:{{a.idleFg}}">{{a.idle}}</span></div>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isHiring}}" hint-placeholder-val="{{false}}">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:18px;align-items:start">
+        <div class="g" style="border-radius:28px;padding:18px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;justify-content:space-between;align-items:center;padding:2px 6px 6px"><span style="font-size:16px;font-weight:600">Applied</span><span style="font-size:13px;color:#4B4E60">3</span></div><div class="w" style="padding:14px 16px"><div style="font-size:15px;font-weight:600">Hana Tarek</div><div style="font-size:13px;color:#4B4E60;margin-top:2px">Cold caller</div><div style="font-size:13px;color:#4B4E60;margin-top:8px">Applied 16 Dec</div></div><div class="w" style="padding:14px 16px"><div style="font-size:15px;font-weight:600">Ali Fathy</div><div style="font-size:13px;color:#4B4E60;margin-top:2px">Appointment setter</div><div style="font-size:13px;color:#4B4E60;margin-top:8px">Applied 17 Dec</div></div><div class="w" style="padding:14px 16px"><div style="font-size:15px;font-weight:600">Dina Magdy</div><div style="font-size:13px;color:#4B4E60;margin-top:2px">Inbound support</div><div style="font-size:13px;color:#4B4E60;margin-top:8px">Applied today</div></div></div>
+        <div class="g" style="border-radius:28px;padding:18px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;justify-content:space-between;align-items:center;padding:2px 6px 6px"><span style="font-size:16px;font-weight:600">Interview</span><span style="font-size:13px;color:#4B4E60">2</span></div><div class="w" style="padding:14px 16px"><div style="font-size:15px;font-weight:600">Tamer Nabil</div><div style="font-size:13px;color:#4B4E60;margin-top:2px">Cold caller</div><div style="font-size:13px;color:#4B4E60;margin-top:8px">Interview Mon 21 Dec</div></div><div class="w" style="padding:14px 16px"><div style="font-size:15px;font-weight:600">Rana Sherif</div><div style="font-size:13px;color:#4B4E60;margin-top:2px">Appointment setter</div><div style="font-size:13px;color:#4B4E60;margin-top:8px">Interview Tue 22 Dec</div></div></div>
+        <div class="g" style="border-radius:28px;padding:18px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;justify-content:space-between;align-items:center;padding:2px 6px 6px"><span style="font-size:16px;font-weight:600">Trial shift</span><span style="font-size:13px;color:#4B4E60">1</span></div><div class="w" style="padding:14px 16px"><div style="font-size:15px;font-weight:600">Mostafa Reda</div><div style="font-size:13px;color:#4B4E60;margin-top:2px">Cold caller</div><div style="font-size:13px;color:#4B4E60;margin-top:8px">Trial Wed 23 Dec</div></div></div>
+        <div class="g" style="border-radius:28px;padding:18px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;justify-content:space-between;align-items:center;padding:2px 6px 6px"><span style="font-size:16px;font-weight:600">Hired</span><span style="font-size:13px;color:#4B4E60">1</span></div><div class="w" style="padding:14px 16px"><div style="font-size:15px;font-weight:600">Laila Hany</div><div style="font-size:13px;color:#4B4E60;margin-top:2px">Inbound support</div><div style="font-size:13px;color:#4B4E60;margin-top:8px">Starts Mon 28 Dec</div></div></div>
+      </div>
+      <div style="font-size:14px;color:#33364A;padding:0 6px">Applications from join.victorysync.com land in Applied. Moving someone to Hired creates their agent profile and login.</div>
+    </sc-if>
+
+    <sc-if value="{{isClients}}" hint-placeholder-val="{{false}}">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:18px">
+        <sc-for list="{{clients}}" as="c" hint-placeholder-count="3">
+          <button class="g c" sc-camel-on-click="{{c.open}}" style="display:flex;flex-direction:column;gap:16px">
+            <span style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;width:100%">
+              <span><span style="display:block;font-size:19px;font-weight:600;letter-spacing:-0.01em">{{c.name}}</span><span style="display:block;font-size:14px;color:#4B4E60;margin-top:2px">{{c.sub}}</span></span>
+              <span style="flex:none;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:#33364A"><span aria-hidden="true" style="width:8px;height:8px;border-radius:50%;background:{{c.hdot}}"></span>{{c.health}}</span>
+            </span>
+            <span class="w" style="display:flex;justify-content:space-between;gap:12px;width:100%;box-sizing:border-box;padding:12px 16px;font-size:13px;color:#4B4E60">
+              <span>Hours<br><span style="font-size:18px;font-weight:600;color:#14142B">{{c.hours}}</span></span>
+              <span>To bill<br><span style="font-size:18px;font-weight:600;color:#14142B">{{c.billed}}</span></span>
+              <span>Profit<br><span style="font-size:18px;font-weight:600;color:#14142B">{{c.profit}}</span></span>
+            </span>
+            <span style="font-size:14px;color:#4B4E60">{{c.next}}</span>
+          </button>
+        </sc-for>
+      </div>
+      <button class="p" style="align-self:flex-start">Add client</button>
+    </sc-if>
+
+    <sc-if value="{{isBilling}}" hint-placeholder-val="{{false}}">
+      <div class="g" style="border-radius:28px;padding:8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))">
+        <div style="padding:16px 20px"><div style="font-size:14px;color:#4B4E60">To bill so far</div><div style="font-size:32px;font-weight:600;letter-spacing:-0.02em;margin-top:4px">$1,031.10</div></div>
+        <div style="padding:16px 20px"><div style="font-size:14px;color:#4B4E60">Sent</div><div style="font-size:32px;font-weight:600;letter-spacing:-0.02em;margin-top:4px">$0</div></div>
+        <div style="padding:16px 20px"><div style="font-size:14px;color:#4B4E60">Paid</div><div style="font-size:32px;font-weight:600;letter-spacing:-0.02em;margin-top:4px">$0</div></div>
+      </div>
+      <div class="g" style="border-radius:28px;padding:8px 24px 16px">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid rgba(20,20,50,.08)">
+          <div style="flex:2 1 220px;min-width:0"><div style="font-size:16px;font-weight:600">Unified Service Partners</div><div style="font-size:14px;color:#4B4E60">52.5 h x $11</div></div>
+          <div style="flex:1 1 110px;font-size:18px;font-weight:600">$577.50</div>
+          <span style="flex:0 0 90px;display:flex;align-items:center;gap:7px;font-size:14px;font-weight:500;color:#33364A"><span aria-hidden="true" style="width:8px;height:8px;border-radius:50%;background:#A9ADBF"></span>Draft</span>
+          <button class="s">Preview</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid rgba(20,20,50,.08)">
+          <div style="flex:2 1 220px;min-width:0"><div style="font-size:16px;font-weight:600">Tied Limo</div><div style="font-size:14px;color:#4B4E60">37.8 h x $12</div></div>
+          <div style="flex:1 1 110px;font-size:18px;font-weight:600">$453.60</div>
+          <span style="flex:0 0 90px;display:flex;align-items:center;gap:7px;font-size:14px;font-weight:500;color:#33364A"><span aria-hidden="true" style="width:8px;height:8px;border-radius:50%;background:#A9ADBF"></span>Draft</span>
+          <button class="s">Preview</button>
+        </div>
+        <div style="padding-top:16px"><button class="p">Send all when period ends</button></div>
+      </div>
+      <div style="font-size:14px;color:#33364A;padding:0 6px">Invoices build themselves from the same clocked hours that run payroll.</div>
+    </sc-if>
+    <sc-if value="{{isClient}}" hint-placeholder-val="{{false}}">
+      <button class="s" sc-camel-on-click="{{goClients}}" style="align-self:flex-start">Back to clients</button>
+      <div style="display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start">
+        <div style="flex:3 1 420px;min-width:0;display:flex;flex-direction:column;gap:18px">
+          <div class="g" style="border-radius:28px;padding:8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr))"><div style="padding:16px 20px"><div style="font-size:14px;color:#4B4E60">To bill</div><div style="font-size:30px;font-weight:600;letter-spacing:-0.02em;margin-top:4px">{{cl.billed}}</div><div style="font-size:13px;color:#4B4E60;margin-top:2px">{{cl.billNote}}</div></div><div style="padding:16px 20px"><div style="font-size:14px;color:#4B4E60">Agent cost</div><div style="font-size:30px;font-weight:600;letter-spacing:-0.02em;margin-top:4px">{{cl.costUsd}}</div><div style="font-size:13px;color:#4B4E60;margin-top:2px">{{cl.costNote}}</div></div><div style="padding:16px 20px"><div style="font-size:14px;color:#4B4E60">Profit</div><div style="font-size:30px;font-weight:600;letter-spacing:-0.02em;margin-top:4px">{{cl.profit}}</div><div style="font-size:13px;color:#4B4E60;margin-top:2px">{{cl.profitNote}}</div></div></div>
+          <div class="g" style="border-radius:28px;padding:22px 26px;display:flex;flex-direction:column;gap:16px">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2 style="margin:0;font-size:20px;font-weight:600;letter-spacing:-0.01em">This week against target</h2><button class="s" style="font-size:14px;padding:0 16px">Edit metrics</button></div>
+            <sc-for list="{{cl.metrics}}" as="x" hint-placeholder-count="3">
+              <div><div style="display:flex;justify-content:space-between;font-size:15px"><span style="font-weight:500">{{x.n}}</span><span><span style="font-weight:600">{{x.v}}</span><span style="color:#4B4E60"> of {{x.t}}</span></span></div><div style="height:10px;border-radius:999px;background:rgba(255,255,255,.6);margin-top:8px;overflow:hidden"><div style="height:100%;width:{{x.pct}};border-radius:999px;background:linear-gradient(90deg,#7A66FF,#4F3BE0)"></div></div></div>
+            </sc-for>
+          </div>
+          <div class="g" style="border-radius:28px;padding:20px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:14px">
+            <div style="flex:1 1 280px;min-width:0"><div style="font-size:17px;font-weight:600">Next move</div><div style="font-size:15px;color:#33364A;margin-top:2px">{{cl.signal}}</div></div>
+            <button class="p" sc-camel-on-click="{{goReports}}">Send results</button>
+          </div>
+        </div>
+        <div style="flex:2 1 300px;min-width:0;display:flex;flex-direction:column;gap:18px">
+          <div class="g" style="border-radius:28px;padding:22px 24px 12px">
+            <div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;padding-bottom:12px"><span aria-hidden="true" style="width:9px;height:9px;border-radius:50%;background:{{cl.hdot}}"></span>{{cl.health}}</div>
+            <div style="display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid rgba(20,20,50,.08);font-size:15px"><span style="color:#4B4E60">Next date</span><span style="font-weight:600;text-align:right">{{cl.next}}</span></div><div style="display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid rgba(20,20,50,.08);font-size:15px"><span style="color:#4B4E60">Contact</span><span style="font-weight:600;text-align:right">{{cl.contact}}</span></div><div style="display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid rgba(20,20,50,.08);font-size:15px"><span style="color:#4B4E60">Agents</span><span style="font-weight:600;text-align:right">{{cl.agentNames}}</span></div><div style="display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid rgba(20,20,50,.08);font-size:15px"><span style="color:#4B4E60">Client login</span><span style="font-weight:600;text-align:right">View only</span></div>
+          </div>
+          <div class="g" style="border-radius:28px;padding:22px 24px">
+            <h2 style="margin:0 0 8px;font-size:18px;font-weight:600">Onboarding</h2>
+            <div style="display:flex;align-items:center;gap:10px;font-size:15px;padding:6px 0"><svg aria-hidden="true" width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="#30A46C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"></path></svg>Agreement signed</div><div style="display:flex;align-items:center;gap:10px;font-size:15px;padding:6px 0"><svg aria-hidden="true" width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="#30A46C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"></path></svg>Tool access received</div><div style="display:flex;align-items:center;gap:10px;font-size:15px;padding:6px 0"><svg aria-hidden="true" width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="#30A46C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"></path></svg>Script approved</div><div style="display:flex;align-items:center;gap:10px;font-size:15px;padding:6px 0"><svg aria-hidden="true" width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="#30A46C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"></path></svg>Agents assigned</div><div style="display:flex;align-items:center;gap:10px;font-size:15px;padding:6px 0"><svg aria-hidden="true" width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="#30A46C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"></path></svg>Metrics and daily report set</div>
+          </div>
+          <div class="g" style="border-radius:28px;padding:20px 24px;display:flex;flex-direction:column;gap:12px">
+            <div><div style="font-size:17px;font-weight:600">Daily report</div><div style="font-size:14px;color:#4B4E60;margin-top:2px">Emailed every workday at shift end to the client and you.</div></div>
+            <div style="display:flex;flex-wrap:wrap;gap:10px"><button class="s" sc-camel-on-click="{{goReports}}">Preview</button><button class="s">Script and notes</button></div>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isSales}}" hint-placeholder-val="{{false}}">
+      <div class="g" style="border-radius:28px;padding:8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr))"><div style="padding:16px 20px"><div style="font-size:14px;color:#4B4E60">Open pipeline</div><div style="font-size:30px;font-weight:600;letter-spacing:-0.02em;margin-top:4px">$7,400</div><div style="font-size:13px;color:#4B4E60;margin-top:2px">per month, 6 deals</div></div><div style="padding:16px 20px"><div style="font-size:14px;color:#4B4E60">Won this month</div><div style="font-size:30px;font-weight:600;letter-spacing:-0.02em;margin-top:4px">$1,800</div><div style="font-size:13px;color:#4B4E60;margin-top:2px">per month, 1 deal</div></div><div style="padding:16px 20px"><div style="font-size:14px;color:#4B4E60">Commission owed</div><div style="font-size:30px;font-weight:600;letter-spacing:-0.02em;margin-top:4px">$180</div><div style="font-size:13px;color:#4B4E60;margin-top:2px">1 caller</div></div></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:18px;align-items:start">
+        <div class="g" style="border-radius:28px;padding:18px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;justify-content:space-between;align-items:center;padding:2px 6px 6px"><span style="font-size:16px;font-weight:600">New lead</span><span style="font-size:13px;color:#4B4E60">3</span></div><div class="w" style="padding:14px 16px"><div style="font-size:15px;font-weight:600">Plumber, Newark</div><div style="font-size:15px;margin-top:2px">$1,200 / mo</div><div style="font-size:13px;color:#4B4E60;margin-top:8px">From cold call</div></div><div class="w" style="padding:14px 16px"><div style="font-size:15px;font-weight:600">HVAC, Edison</div><div style="font-size:15px;margin-top:2px">$1,500 / mo</div><div style="font-size:13px;color:#4B4E60;margin-top:8px">From cold DM</div></div><div class="w" style="padding:14px 16px"><div style="font-size:15px;font-weight:600">Cleaner, Freehold</div><div style="font-size:15px;margin-top:2px">$900 / mo</div><div style="font-size:13px;color:#4B4E60;margin-top:8px">From website</div></div></div>
+        <div class="g" style="border-radius:28px;padding:18px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;justify-content:space-between;align-items:center;padding:2px 6px 6px"><span style="font-size:16px;font-weight:600">Audit booked</span><span style="font-size:13px;color:#4B4E60">2</span></div><div class="w" style="padding:14px 16px"><div style="font-size:15px;font-weight:600">Roofer, Trenton</div><div style="font-size:15px;margin-top:2px">$1,400 / mo</div><div style="font-size:13px;color:#4B4E60;margin-top:8px">Audit Mon 21 Dec</div></div><div class="w" style="padding:14px 16px"><div style="font-size:15px;font-weight:600">Plumber, Toms River</div><div style="font-size:15px;margin-top:2px">$1,200 / mo</div><div style="font-size:13px;color:#4B4E60;margin-top:8px">Audit Tue 22 Dec</div></div></div>
+        <div class="g" style="border-radius:28px;padding:18px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;justify-content:space-between;align-items:center;padding:2px 6px 6px"><span style="font-size:16px;font-weight:600">Proposal sent</span><span style="font-size:13px;color:#4B4E60">1</span></div><div class="w" style="padding:14px 16px"><div style="font-size:15px;font-weight:600">Plumber, Princeton</div><div style="font-size:15px;margin-top:2px">$1,200 / mo</div><div style="font-size:13px;color:#4B4E60;margin-top:8px">Sent 16 Dec, follow up due</div></div></div>
+        <div class="g" style="border-radius:28px;padding:18px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;justify-content:space-between;align-items:center;padding:2px 6px 6px"><span style="font-size:16px;font-weight:600">Won</span><span style="font-size:13px;color:#4B4E60">1</span></div><div class="w" style="padding:14px 16px"><div style="font-size:15px;font-weight:600">HVAC, Red Bank</div><div style="font-size:15px;margin-top:2px">$1,800 / mo</div><div style="font-size:13px;color:#4B4E60;margin-top:8px">Starts in January</div></div></div>
+      </div>
+      <div class="g" style="border-radius:28px;padding:20px 24px 8px"><h2 style="margin:0 0 4px;font-size:20px;font-weight:600;letter-spacing:-0.01em">Callers and commission</h2><div style="font-size:14px;color:#4B4E60;padding-bottom:6px">10% of a new client's first month, calculated when a deal is won.</div><div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid rgba(20,20,50,.08)"><div style="flex:2 1 180px;font-size:16px;font-weight:600">Caller A</div><div style="flex:1 1 80px;font-size:13px;color:#4B4E60">Dials<br><span style="font-size:18px;font-weight:600;color:#14142B">412</span></div><div style="flex:1 1 80px;font-size:13px;color:#4B4E60">Meetings<br><span style="font-size:18px;font-weight:600;color:#14142B">3</span></div><div style="flex:1 1 80px;font-size:13px;color:#4B4E60">Deals won<br><span style="font-size:18px;font-weight:600;color:#14142B">1</span></div><div style="flex:1 1 80px;font-size:13px;color:#4B4E60">Commission<br><span style="font-size:18px;font-weight:600;color:#14142B">$180</span></div></div><div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:14px 0;"><div style="flex:2 1 180px;font-size:16px;font-weight:600">Caller B</div><div style="flex:1 1 80px;font-size:13px;color:#4B4E60">Dials<br><span style="font-size:18px;font-weight:600;color:#14142B">388</span></div><div style="flex:1 1 80px;font-size:13px;color:#4B4E60">Meetings<br><span style="font-size:18px;font-weight:600;color:#14142B">2</span></div><div style="flex:1 1 80px;font-size:13px;color:#4B4E60">Deals won<br><span style="font-size:18px;font-weight:600;color:#14142B">0</span></div><div style="flex:1 1 80px;font-size:13px;color:#4B4E60">Commission<br><span style="font-size:18px;font-weight:600;color:#14142B">$0</span></div></div></div>
+    </sc-if>
+
+    <sc-if value="{{isReports}}" hint-placeholder-val="{{false}}">
+      <div style="display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start">
+        <div class="g" style="flex:3 1 400px;min-width:0;border-radius:28px;padding:20px 24px 12px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2 style="margin:0;font-size:20px;font-weight:600;letter-spacing:-0.01em">Scheduled reports</h2><button class="p">New report</button></div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid rgba(20,20,50,.08)"><div style="flex:1 1 220px;min-width:0"><div style="font-size:16px;font-weight:600">USP daily report</div><div style="font-size:14px;color:#4B4E60;margin-top:2px">Every workday at shift end, by email</div><div style="font-size:14px;color:#4B4E60">To Sirvan and you</div></div><span style="display:flex;align-items:center;gap:7px;font-size:14px;font-weight:500;color:#33364A"><span aria-hidden="true" style="width:8px;height:8px;border-radius:50%;background:#30A46C"></span>On</span><button class="s" style="font-size:14px;padding:0 16px">Send now</button></div><div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid rgba(20,20,50,.08)"><div style="flex:1 1 220px;min-width:0"><div style="font-size:16px;font-weight:600">Tied Limo weekly results</div><div style="font-size:14px;color:#4B4E60;margin-top:2px">Fridays, by email</div><div style="font-size:14px;color:#4B4E60">To Jason and you</div></div><span style="display:flex;align-items:center;gap:7px;font-size:14px;font-weight:500;color:#33364A"><span aria-hidden="true" style="width:8px;height:8px;border-radius:50%;background:#30A46C"></span>On</span><button class="s" style="font-size:14px;padding:0 16px">Send now</button></div><div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid rgba(20,20,50,.08)"><div style="flex:1 1 220px;min-width:0"><div style="font-size:16px;font-weight:600">Owner daily summary</div><div style="font-size:14px;color:#4B4E60;margin-top:2px">Every workday at shift end, by email</div><div style="font-size:14px;color:#4B4E60">To you</div></div><span style="display:flex;align-items:center;gap:7px;font-size:14px;font-weight:500;color:#33364A"><span aria-hidden="true" style="width:8px;height:8px;border-radius:50%;background:#30A46C"></span>On</span><button class="s" style="font-size:14px;padding:0 16px">Send now</button></div><div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:16px 0;"><div style="flex:1 1 220px;min-width:0"><div style="font-size:16px;font-weight:600">Payroll summary</div><div style="font-size:14px;color:#4B4E60;margin-top:2px">When each pay period closes, by email</div><div style="font-size:14px;color:#4B4E60">To you</div></div><span style="display:flex;align-items:center;gap:7px;font-size:14px;font-weight:500;color:#33364A"><span aria-hidden="true" style="width:8px;height:8px;border-radius:50%;background:#30A46C"></span>On</span><button class="s" style="font-size:14px;padding:0 16px">Send now</button></div>
+        </div>
+        <div class="g" style="flex:2 1 320px;min-width:0;border-radius:28px;padding:22px 24px;display:flex;flex-direction:column;gap:14px">
+          <div style="font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#4B4E60">Email preview</div>
+          <div><div style="font-size:18px;font-weight:600">USP daily report, Fri 18 Dec</div><div style="font-size:14px;color:#4B4E60;margin-top:2px">From Victory Sync to Sirvan</div></div>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px"><div class="w" style="padding:12px 14px"><div style="font-size:13px;color:#4B4E60">Dials</div><div style="font-size:24px;font-weight:600;letter-spacing:-0.02em">174</div></div><div class="w" style="padding:12px 14px"><div style="font-size:13px;color:#4B4E60">Bookings</div><div style="font-size:24px;font-weight:600;letter-spacing:-0.02em">4</div></div><div class="w" style="padding:12px 14px"><div style="font-size:13px;color:#4B4E60">Show-ups</div><div style="font-size:24px;font-weight:600;letter-spacing:-0.02em">2</div></div></div>
+          <div style="font-size:15px;line-height:1.6;color:#33364A">Youssef Adel worked 7.0 hours.<br>Mariam Samir was out today.<br>Week so far: 312 leads contacted, 14 appointments set.</div>
+          <div style="font-size:14px;color:#4B4E60">Built from the numbers agents log during the shift.</div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isUsers}}" hint-placeholder-val="{{false}}">
+      <div class="g" style="border-radius:28px;padding:20px 24px 12px">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px"><div style="font-size:15px;color:#33364A">Give anyone a login and choose exactly what they can see and change.</div><button class="p">Invite user</button></div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid rgba(20,20,50,.08)"><div style="flex:2 1 200px;min-width:0"><div style="font-size:16px;font-weight:600">Ahmed Mahgoub</div><div style="font-size:14px;color:#4B4E60;margin-top:2px">Everything</div></div><span style="flex:1 1 120px"><span style="padding:6px 12px;border-radius:999px;border:1px solid rgba(79,59,224,.3);background:rgba(122,102,255,.12);color:#35208F;font-size:13px;font-weight:500">Owner</span></span><button class="s" style="font-size:14px;padding:0 16px">Edit</button></div><div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid rgba(20,20,50,.08)"><div style="flex:2 1 200px;min-width:0"><div style="font-size:16px;font-weight:600">[MANAGER NAME]</div><div style="font-size:14px;color:#4B4E60;margin-top:2px">Agents, Hours, Activity, Hiring, Clients</div></div><span style="flex:1 1 120px"><span style="padding:6px 12px;border-radius:999px;border:1px solid rgba(79,59,224,.3);background:rgba(122,102,255,.12);color:#35208F;font-size:13px;font-weight:500">Manager</span></span><button class="s" style="font-size:14px;padding:0 16px">Edit</button></div><div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid rgba(20,20,50,.08)"><div style="flex:2 1 200px;min-width:0"><div style="font-size:16px;font-weight:600">[ACCOUNTANT NAME]</div><div style="font-size:14px;color:#4B4E60;margin-top:2px">Payroll and Billing only</div></div><span style="flex:1 1 120px"><span style="padding:6px 12px;border-radius:999px;border:1px solid rgba(79,59,224,.3);background:rgba(122,102,255,.12);color:#35208F;font-size:13px;font-weight:500">Finance</span></span><button class="s" style="font-size:14px;padding:0 16px">Edit</button></div><div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid rgba(20,20,50,.08)"><div style="flex:2 1 200px;min-width:0"><div style="font-size:16px;font-weight:600">[TEAM LEAD NAME]</div><div style="font-size:14px;color:#4B4E60;margin-top:2px">Their own agents: hours and activity, no pay</div></div><span style="flex:1 1 120px"><span style="padding:6px 12px;border-radius:999px;border:1px solid rgba(79,59,224,.3);background:rgba(122,102,255,.12);color:#35208F;font-size:13px;font-weight:500">Team lead</span></span><button class="s" style="font-size:14px;padding:0 16px">Edit</button></div><div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid rgba(20,20,50,.08)"><div style="flex:2 1 200px;min-width:0"><div style="font-size:16px;font-weight:600">Sirvan, Unified Service Partners</div><div style="font-size:14px;color:#4B4E60;margin-top:2px">USP results and reports only</div></div><span style="flex:1 1 120px"><span style="padding:6px 12px;border-radius:999px;border:1px solid rgba(79,59,224,.3);background:rgba(122,102,255,.12);color:#35208F;font-size:13px;font-weight:500">Client viewer</span></span><button class="s" style="font-size:14px;padding:0 16px">Edit</button></div><div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:16px 0;"><div style="flex:2 1 200px;min-width:0"><div style="font-size:16px;font-weight:600">6 agents</div><div style="font-size:14px;color:#4B4E60;margin-top:2px">Their own hours, results and pay</div></div><span style="flex:1 1 120px"><span style="padding:6px 12px;border-radius:999px;border:1px solid rgba(79,59,224,.3);background:rgba(122,102,255,.12);color:#35208F;font-size:13px;font-weight:500">Agent</span></span><button class="s" style="font-size:14px;padding:0 16px">Edit</button></div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isMetrics}}" hint-placeholder-val="{{false}}">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:0 6px">
+        <div style="font-size:15px;color:#33364A">Track anything. Each metric is entered by an agent or by you, or calculated for you.</div>
+        <button class="p" sc-camel-on-click="{{toggleAdd}}">Add metric</button>
+      </div>
+      <sc-if value="{{showAdd}}" hint-placeholder-val="{{false}}">
+        <div class="g" style="border-radius:28px;padding:24px;display:flex;flex-direction:column;gap:18px">
+          <h2 style="margin:0;font-size:20px;font-weight:600;letter-spacing:-0.01em">New metric</h2>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:16px">
+            <div style="display:flex;flex-direction:column;gap:6px"><label for="mn" style="font-size:13px;font-weight:500;color:#33364A">Name</label><input id="mn" type="text" placeholder="Deals closed" sc-camel-on-change="{{setName}}" style="box-sizing:border-box;width:100%;height:46px;border-radius:14px;border:1px solid rgba(20,20,50,.12);background:rgba(255,255,255,.85);padding:0 14px;font-size:15px;color:#14142B"></div>
+            <div style="display:flex;flex-direction:column;gap:6px"><label for="mb" style="font-size:13px;font-weight:500;color:#33364A">Belongs to</label><sc-raw-select id="mb" style="box-sizing:border-box;width:100%;height:46px;border-radius:14px;border:1px solid rgba(20,20,50,.12);background:rgba(255,255,255,.85);padding:0 14px;font-size:15px;color:#14142B"><option>Whole company</option><option>One client</option><option>One agent</option></sc-raw-select></div>
+            <div style="display:flex;flex-direction:column;gap:6px"><label for="mk" style="font-size:13px;font-weight:500;color:#33364A">Kind</label><sc-raw-select id="mk" style="box-sizing:border-box;width:100%;height:46px;border-radius:14px;border:1px solid rgba(20,20,50,.12);background:rgba(255,255,255,.85);padding:0 14px;font-size:15px;color:#14142B"><option>Number</option><option>Money</option><option>Percent</option><option>Time</option></sc-raw-select></div>
+            <div style="display:flex;flex-direction:column;gap:6px"><label for="mf" style="font-size:13px;font-weight:500;color:#33364A">Filled by</label><sc-raw-select id="mf" style="box-sizing:border-box;width:100%;height:46px;border-radius:14px;border:1px solid rgba(20,20,50,.12);background:rgba(255,255,255,.85);padding:0 14px;font-size:15px;color:#14142B"><option>I enter it</option><option>Agent enters it</option><option>Calculated</option></sc-raw-select></div>
+            <div style="display:flex;flex-direction:column;gap:6px"><label for="mt" style="font-size:13px;font-weight:500;color:#33364A">Target (optional)</label><input id="mt" type="text" placeholder="10 per week" style="box-sizing:border-box;width:100%;height:46px;border-radius:14px;border:1px solid rgba(20,20,50,.12);background:rgba(255,255,255,.85);padding:0 14px;font-size:15px;color:#14142B"></div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px"><button class="p" sc-camel-on-click="{{saveMetric}}">Save metric</button><button class="s" sc-camel-on-click="{{toggleAdd}}">Cancel</button></div>
+        </div>
+      </sc-if>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:18px">
+        <sc-for list="{{metrics}}" as="m" hint-placeholder-count="12">
+          <div class="g" style="border-radius:28px;padding:20px 22px;display:flex;flex-direction:column;gap:6px">
+            <div style="font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#4B4E60">{{m.cat}}</div>
+            <div style="font-size:16px;font-weight:600">{{m.name}}</div>
+            <div style="font-size:32px;font-weight:600;letter-spacing:-0.02em">{{m.val}}</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;margin-top:4px">
+              <span style="display:flex;align-items:center;gap:7px;font-size:13px;color:#33364A"><span aria-hidden="true" style="width:8px;height:8px;border-radius:50%;background:{{m.dot}}"></span>{{m.src}}</span>
+              <sc-if value="{{m.manual}}" hint-placeholder-val="{{false}}">
+                <span style="display:flex;gap:8px"><button class="k" aria-label="One fewer" sc-camel-on-click="{{m.down}}">−</button><button class="k" aria-label="One more" sc-camel-on-click="{{m.up}}">+</button></span>
+              </sc-if>
+              <sc-if value="{{m.auto}}" hint-placeholder-val="{{true}}">
+                <button class="s" style="min-height:44px;padding:0 16px;font-size:14px">Edit</button>
+              </sc-if>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:1360,&quot;height&quot;:1200}}">
+class Component extends DCLogic {
+  renderVals() {
+    const st = this.state || {};
+    const screen = st.screen || 'home';
+    const pay = st.pay || {};
+    const fmt = (n) => Math.round(n).toLocaleString('en-US');
+    const dayNames = ['Tue 15 Dec','Wed 16 Dec','Thu 17 Dec','Fri 18 Dec'];
+    const G = '#30A46C', A = '#F5A524', R = '#E5484D', N = '#A9ADBF', V = '#4F3BE0';
+    const AG = [
+      {id:'omar',name:'Omar Hassan',client:'Plumber outbound',rate:100,hrs:[8,8,7.5,6.2],status:'in',now:'In since 13:30',calls:186,booked:2,talk:'41',idle:'12 min',bonus:0,av:'#DCD6FF'},
+      {id:'nour',name:'Nour Ezzat',client:'Plumber outbound',rate:100,hrs:[8,8,8,5.5],status:'in',now:'In since 14:10',calls:201,booked:3,talk:'47',idle:'8 min',bonus:300,av:'#CFE6FF'},
+      {id:'mariam',name:'Mariam Samir',client:'Unified Service Partners',rate:100,hrs:[6,7,8,0],status:'off',now:'Shift started 13:30',calls:0,booked:0,talk:'0',idle:'0 min',bonus:0,av:'#FFD9E6'},
+      {id:'youssef',name:'Youssef Adel',client:'Unified Service Partners',rate:110,hrs:[8,8.5,8,7],status:'break',now:'On break for 12 min',calls:174,booked:1,talk:'36',idle:'15 min',bonus:0,av:'#CFF2E2'},
+      {id:'salma',name:'Salma Kamal',client:'Tied Limo',rate:90,hrs:[4,4,4,4],status:'in',now:'In since 15:40',calls:92,booked:1,talk:'22',idle:'6 min',bonus:0,av:'#FFE7C2'},
+      {id:'karim',name:'Karim Mostafa',client:'Tied Limo',rate:100,hrs:[8,7,0,6.8],status:'in',now:'In since 12:55',calls:158,booked:2,talk:'33',idle:'48 min',flag:true,bonus:0,av:'#E0E4F5'}
+    ];
+    const ST = {in:['Working',G],break:['On break',A],off:['Not in',R]};
+    const PAY = [['To check',N,'Approve','p'],['Approved',V,'Mark paid','p'],['Paid',G,'Done','s']];
+    const go = (s) => () => this.setState({screen:s});
+    const open = (id) => () => this.setState({screen:'profile',sel:id});
+    const agents = AG.map((a) => {
+      const cycle = a.hrs.reduce((x,y)=>x+y,0);
+      const gross = cycle*a.rate;
+      const ps = pay[a.id] || 0;
+      return {
+        id:a.id,name:a.name,client:a.client,rate:a.rate,av:a.av,
+        initials:a.name.split(' ').map(w=>w[0]).join(''),
+        stLabel:ST[a.status][0],dot:ST[a.status][1],nowText:a.now,
+        cycle:cycle.toFixed(1),cycleNum:cycle,totalNum:gross+a.bonus,total:fmt(gross+a.bonus),
+        calc:cycle.toFixed(1)+' h x '+a.rate+' EGP'+(a.bonus?(' + '+a.bonus+' bonus'):''),
+        idle:a.idle,idleFg:a.flag?'#8A1C14':'#14142B',calls:a.calls,callPct:Math.max(2,Math.round(a.calls/201*100))+'%',booked:a.booked,talk:a.talk,today:a.hrs[3].toFixed(1),
+        ps:ps,payLabel:PAY[ps][0],payDot:PAY[ps][1],btn:PAY[ps][2],btnCls:PAY[ps][3],
+        days:a.hrs.map((h,i)=>({day:dayNames[i],txt:h===0?(i===3?'Not in':'No hours'):(h.toFixed(1)+' hours'),dot:h===0?R:(h>8?A:G)})),
+        open:open(a.id),
+        advance:() => { const p = Object.assign({}, pay); p[a.id] = Math.min(2,(p[a.id]||0)+1); this.setState({pay:p}); }
+      };
+    });
+    const sel = agents.find(a=>a.id===st.sel) || agents[0];
+    const FX = 50;
+    const usd = (n) => '$' + n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+    const openC = (id) => () => this.setState({screen:'client',selC:id});
+    const CL = [
+      {id:'usp',name:'Unified Service Partners',sub:'Roofing, appointment setting',contact:'Sirvan',ag:['mariam','youssef'],hours:52.5,rate:11,health:'Healthy',hdot:G,next:'Review Fri 1 Jan',signal:'Both agents are near their hour limit. Good moment to offer a third seat.',mt:[['Leads contacted',312,300],['Appointments set',14,12],['Show-ups',9,8]]},
+      {id:'tied',name:'Tied Limo',sub:'Inbound leads and reactivation',contact:'Jason',ag:['salma','karim'],hours:37.8,rate:12,health:'Watch',hdot:A,next:'Pilot ends Sun 3 Jan',signal:'Bookings are 1 under target. Send results before the pilot review.',mt:[['Leads called',148,150],['Bookings',11,12],['Reached in 5 min',139,148]]},
+      {id:'plumb',name:'Plumber outbound',sub:'Victory Sync campaign',contact:'Internal',ag:['omar','nour'],hours:59.2,rate:0,health:'Healthy',hdot:G,next:'Internal campaign',signal:'17 meetings booked this week. Move them through Sales.',mt:[['Calls',1545,1600],['Conversations',212,200],['Meetings booked',17,16]]}
+    ];
+    const clients = CL.map((c) => {
+      const mine = agents.filter(a => c.ag.indexOf(a.id) >= 0);
+      const costEgp = mine.reduce((s,a)=>s+a.totalNum,0);
+      const cost = costEgp / FX;
+      const billed = c.hours * c.rate;
+      return {
+        name:c.name,sub:c.sub,contact:c.contact,health:c.health,hdot:c.hdot,next:c.next,signal:c.signal,
+        hours:c.hours.toFixed(1),agentNames:mine.map(a=>a.name).join(', '),
+        billed:c.rate?usd(billed):'Internal',billNote:c.rate?(c.hours.toFixed(1)+' h at $'+c.rate):'Not billed',
+        costUsd:usd(cost),costNote:fmt(costEgp)+' EGP at '+FX+' per $1',
+        profit:c.rate?usd(billed-cost):'None',profitNote:c.rate?(Math.round((billed-cost)/billed*100)+'% margin'):'Our own campaign',
+        metrics:c.mt.map(x=>({n:x[0],v:x[1].toLocaleString('en-US'),t:x[2].toLocaleString('en-US'),pct:Math.min(100,Math.round(x[1]/x[2]*100))+'%'})),
+        id:c.id,open:openC(c.id)
+      };
+    });
+    const cl = clients.find(c=>c.id===st.selC) || clients[0];
+    const active = screen==='profile' ? 'team' : (screen==='client' ? 'clients' : screen);
+    const on = (k) => active===k ? 'on' : '';
+    const dayTotals = [0,1,2,3].map(i => AG.reduce((s,a)=>s+a.hrs[i],0));
+    const maxDay = Math.max.apply(null, dayTotals);
+    const titles = {
+      home:['Good evening, Ahmed','Friday 18 December'],
+      team:['Agents','6 on the team'],
+      profile:[sel.name,'Agents'],
+      hours:['Hours','This week, pay period 15 to 28 Dec'],
+      pay:['Payroll','Pay period 15 to 28 Dec'],
+      activity:['Activity','Today'],
+      hiring:['Hiring','7 candidates'],
+      clients:['Clients','3 active'],
+      billing:['Billing','Period 15 to 28 Dec'],
+      metrics:['Metrics','Everything you track'],
+      client:[cl.name,'Clients'],
+      sales:['Sales','Pipeline and commission'],
+      reports:['Reports','Sent for you on a schedule'],
+      users:['Users','Who can log in and what they see']
+    };
+    const mv = st.mv || {};
+    const added = st.added || [];
+    const BASE = [
+      {id:'leads',cat:'Sales',name:'New leads this week',n:34,src:'You enter it'},
+      {id:'meet',cat:'Sales',name:'Meetings booked today',val:String(AG.reduce((s,a)=>s+a.booked,0)),src:'Entered by agents'},
+      {id:'deals',cat:'Sales',name:'Deals closed this month',n:1,src:'You enter it'},
+      {id:'props',cat:'Sales',name:'Proposals sent',n:3,src:'You enter it'},
+      {id:'att',cat:'Team',name:'Attendance today',val:'5 of 6',src:'Calculated from clock-ins'},
+      {id:'avg',cat:'Team',name:'Calls per agent today',val:'162',src:'Calculated'},
+      {id:'cli',cat:'Clients',name:'Active clients',val:'3',src:'Calculated'},
+      {id:'chk',cat:'Clients',name:'Client check-ins done',n:2,src:'You enter it'},
+      {id:'bill',cat:'Money',name:'To bill this period',val:'$1,031.10',src:'Calculated from hours'},
+      {id:'payr',cat:'Money',name:'Payroll this period',val:fmt(agents.reduce((s,a)=>s+a.totalNum,0))+' EGP',src:'Calculated from hours'}
+    ].concat(added);
+    const metrics = BASE.map((x) => {
+      const manual = x.n !== undefined;
+      const cur = manual ? (mv[x.id] !== undefined ? mv[x.id] : x.n) : 0;
+      const set = (d) => () => { const o = Object.assign({}, mv); o[x.id] = Math.max(0, cur + d); this.setState({mv:o}); };
+      return {cat:x.cat,name:x.name,val:manual?String(cur):x.val,src:x.src,manual:manual,auto:!manual,dot:manual?'#F5A524':(x.src.indexOf('Calculated')===0?'#4F3BE0':'#30A46C'),up:set(1),down:set(-1)};
+    });
+    return {
+      metrics:metrics,showAdd:!!st.showAdd,
+      toggleAdd:() => this.setState({showAdd:!st.showAdd}),
+      setName:(e) => this.setState({newName:e.target.value}),
+      saveMetric:() => this.setState({added:added.concat([{id:'c'+added.length,cat:'Custom',name:(st.newName||'').trim()||'New metric',n:0,src:'You enter it'}]),showAdd:false,newName:''}),
+      title:titles[screen][0],subtitle:titles[screen][1],
+      isHome:screen==='home',isTeam:screen==='team',isProfile:screen==='profile',isHours:screen==='hours',isPay:screen==='pay',isActivity:screen==='activity',isHiring:screen==='hiring',isClients:screen==='clients',isBilling:screen==='billing',isMetrics:screen==='metrics',isClient:screen==='client',isSales:screen==='sales',isReports:screen==='reports',isUsers:screen==='users',
+      clients:clients,cl:cl,openTied:openC('tied'),openUsp:openC('usp'),goSales:go('sales'),goReports:go('reports'),goUsers:go('users'),
+      nav:{home:on('home'),team:on('team'),hours:on('hours'),pay:on('pay'),activity:on('activity'),hiring:on('hiring'),clients:on('clients'),billing:on('billing'),metrics:on('metrics'),sales:on('sales'),reports:on('reports'),users:on('users')},
+      goHome:go('home'),goTeam:go('team'),goHours:go('hours'),goPay:go('pay'),goActivity:go('activity'),goHiring:go('hiring'),goClients:go('clients'),goBilling:go('billing'),goMetrics:go('metrics'),
+      openMariam:open('mariam'),
+      agents:agents,sel:sel,
+      bars:dayTotals.map((v,i)=>({day:['Tue','Wed','Thu','Today'][i],val:v.toFixed(1),h:Math.round(v/maxDay*110)+'px',bg:i===3?'linear-gradient(180deg,rgba(122,102,255,.55),rgba(79,59,224,.45))':'linear-gradient(180deg,#7A66FF,#4F3BE0)'})),
+      working:AG.filter(a=>a.status!=='off').length,
+      callsToday:fmt(AG.reduce((s,a)=>s+a.calls,0)),
+      bookedToday:AG.reduce((s,a)=>s+a.booked,0),
+      cycleHours:agents.reduce((s,a)=>s+a.cycleNum,0).toFixed(1),
+      totalPay:fmt(agents.reduce((s,a)=>s+a.totalNum,0)),
+      approvedCount:agents.filter(a=>a.ps>=1).length,paidCount:agents.filter(a=>a.ps===2).length,
+      approveAll:() => { const p = {}; AG.forEach(a => { p[a.id] = Math.max(1, pay[a.id]||0); }); this.setState({pay:p}); }
+    };
+  }
+}
+</script>
+
+
+</body></html>

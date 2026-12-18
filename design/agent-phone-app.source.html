@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Victory Sync agent app</title>
+<script src="cdde0858-a27b-48a6-931f-30e8dd09be5f"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2JL7SUc.woff2) format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa0ZL7SUc.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2ZL7SUc.woff2) format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1pL7SUc.woff2) format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2pL7SUc.woff2) format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa25L7SUc.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("ffb4f067-4021-423e-9a6e-2a8353f4c021") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2JL7SUc.woff2) format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa0ZL7SUc.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2ZL7SUc.woff2) format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1pL7SUc.woff2) format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2pL7SUc.woff2) format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa25L7SUc.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("ffb4f067-4021-423e-9a6e-2a8353f4c021") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2JL7SUc.woff2) format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa0ZL7SUc.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2ZL7SUc.woff2) format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1pL7SUc.woff2) format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2pL7SUc.woff2) format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa25L7SUc.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("ffb4f067-4021-423e-9a6e-2a8353f4c021") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2JL7SUc.woff2) format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa0ZL7SUc.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2ZL7SUc.woff2) format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1pL7SUc.woff2) format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2pL7SUc.woff2) format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa25L7SUc.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("ffb4f067-4021-423e-9a6e-2a8353f4c021") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+</style>
+<style>
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font-family:inherit}button{cursor:pointer}
+.g{background:linear-gradient(135deg,rgba(255,255,255,.74),rgba(255,255,255,.44));-webkit-backdrop-filter:blur(36px) saturate(190%);backdrop-filter:blur(36px) saturate(190%);border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.3),0 22px 60px rgba(40,35,110,.16)}
+.k{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.8);color:#14142B;font-size:22px;line-height:1;cursor:pointer}
+.r{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 0;border-bottom:1px solid rgba(20,20,40,.08);font-size:16px}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;color:#14142B;display:flex;flex-direction:column;overflow:hidden;background:radial-gradient(70% 45% at 0% 0%,#7FA8FF 0%,rgba(127,168,255,0) 70%),radial-gradient(70% 42% at 100% 8%,#C58BFF 0%,rgba(197,139,255,0) 70%),radial-gradient(75% 45% at 100% 100%,#FF9E7A 0%,rgba(255,158,122,0) 70%),radial-gradient(70% 45% at 0% 100%,#5ED6C1 0%,rgba(94,214,193,0) 70%),radial-gradient(60% 30% at 50% 50%,#FFC6E6 0%,rgba(255,198,230,0) 70%),#E9ECF7">
+
+  <sc-if value="{{isLogin}}" hint-placeholder-val="{{true}}">
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:24px">
+      <div class="g" style="border-radius:32px;padding:32px 24px;display:flex;flex-direction:column;gap:20px">
+        <div style="width:56px;height:56px;border-radius:16px;background:linear-gradient(180deg,#6B57F5,#4F3BE0);color:#fff;font-weight:700;font-size:19px;display:flex;align-items:center;justify-content:center">VS</div>
+        <div><h1 style="margin:0;font-size:30px;font-weight:700;letter-spacing:-0.025em">Welcome back</h1><div style="font-size:16px;color:#4B4E60;margin-top:6px;line-height:1.45">Clock in and see your hours and pay.</div></div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <label for="em" style="font-size:14px;font-weight:500;color:#3A3C47">Email</label>
+          <input id="em" type="email" placeholder="name@email.com" style="box-sizing:border-box;width:100%;height:52px;border-radius:16px;border:1px solid rgba(20,20,40,.12);background:rgba(255,255,255,.85);padding:0 16px;font-size:16px;color:#14142B">
+        </div>
+        <button sc-camel-on-click="{{goToday}}" style="border:0;border-radius:999px;background:linear-gradient(180deg,#6B57F5,#4F3BE0);color:#fff;font-weight:600;font-size:17px;min-height:54px;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 8px 20px rgba(79,59,224,.32)">Send login code</button>
+        <div style="font-size:14px;color:#4B4E60;line-height:1.45;text-align:center">We email you a 6 digit code. No password.</div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{isToday}}" hint-placeholder-val="{{false}}">
+    <div style="flex:1;overflow:auto;padding:40px 20px 12px;display:flex;flex-direction:column;gap:16px">
+      <div style="padding:0 4px"><div style="font-size:15px;font-weight:500;color:#4B4E60">Friday 18 December</div><h1 style="margin:2px 0 0;font-size:32px;font-weight:700;letter-spacing:-0.025em">Hi Omar</h1></div>
+      <div class="g" style="border-radius:32px;padding:24px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center">
+        <div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500"><span aria-hidden="true" style="width:9px;height:9px;border-radius:50%;background:{{clock.dot}}"></span>{{clock.chip}}</div>
+        <button sc-camel-on-click="{{toggleClock}}" style="width:150px;height:150px;border-radius:50%;border:6px solid rgba(255,255,255,.7);background:{{clock.btnBg}};color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 18px 40px rgba(40,45,90,.22)">
+          <span style="font-size:22px;font-weight:600;letter-spacing:-0.01em">{{clock.btn}}</span>
+          <span style="font-size:15px;color:#E4E5EC">6.2 h today</span>
+        </button>
+        <div style="font-size:15px;color:#4B4E60">{{clock.sub}}</div>
+        <button style="width:100%;border:1px solid rgba(20,20,40,.08);border-radius:999px;background:rgba(255,255,255,.85);color:#14142B;font-weight:600;font-size:16px;min-height:48px">Start a break</button>
+      </div>
+      <div class="g" style="border-radius:26px;padding:6px 20px">
+        <div class="r" style="padding:10px 0;"><div style="font-weight:600">Calls</div><div style="display:flex;align-items:center;gap:10px"><button class="k" aria-label="One fewer" sc-camel-on-click="{{callsDown}}">−</button><span style="font-size:22px;font-weight:600;min-width:34px;text-align:center">{{calls}}</span><button class="k" aria-label="One more" sc-camel-on-click="{{callsUp}}">+</button></div></div>
+        <div class="r" style="padding:10px 0;"><div style="font-weight:600">Conversations</div><div style="display:flex;align-items:center;gap:10px"><button class="k" aria-label="One fewer" sc-camel-on-click="{{convDown}}">−</button><span style="font-size:22px;font-weight:600;min-width:34px;text-align:center">{{conv}}</span><button class="k" aria-label="One more" sc-camel-on-click="{{convUp}}">+</button></div></div>
+        <div class="r" style="padding:10px 0;border-bottom:0"><div style="font-weight:600">Meetings booked</div><div style="display:flex;align-items:center;gap:10px"><button class="k" aria-label="One fewer" sc-camel-on-click="{{meetDown}}">−</button><span style="font-size:22px;font-weight:600;min-width:34px;text-align:center">{{meet}}</span><button class="k" aria-label="One more" sc-camel-on-click="{{meetUp}}">+</button></div></div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{isHours}}" hint-placeholder-val="{{false}}">
+    <div style="flex:1;overflow:auto;padding:40px 20px 12px;display:flex;flex-direction:column;gap:16px">
+      <div style="padding:0 4px"><div style="font-size:15px;font-weight:500;color:#4B4E60">15 to 28 Dec</div><h1 style="margin:2px 0 0;font-size:32px;font-weight:700;letter-spacing:-0.025em">My hours</h1></div>
+      <div class="g" style="border-radius:26px;padding:4px 22px">
+        <div class="r"><div><div style="font-weight:600">Fri 18 Dec</div><div style="font-size:14px;color:#4B4E60">In 13:30, still working</div></div><div style="font-size:18px;font-weight:600">6.2 h</div></div>
+        <div class="r"><div><div style="font-weight:600">Thu 17 Dec</div><div style="font-size:14px;color:#4B4E60">13:35 to 21:35</div></div><div style="font-size:18px;font-weight:600">7.5 h</div></div>
+        <div class="r"><div><div style="font-weight:600">Wed 16 Dec</div><div style="font-size:14px;color:#4B4E60">13:31 to 22:01</div></div><div style="font-size:18px;font-weight:600">8.0 h</div></div>
+        <div class="r" style="border-bottom:0"><div><div style="font-weight:600">Tue 15 Dec</div><div style="font-size:14px;color:#4B4E60">13:30 to 22:00</div></div><div style="font-size:18px;font-weight:600">8.0 h</div></div>
+      </div>
+      <div class="g" style="border-radius:26px;padding:18px 22px;display:flex;justify-content:space-between;align-items:center"><div style="font-size:16px;color:#4B4E60">Total so far</div><div style="font-size:24px;font-weight:600;letter-spacing:-0.02em">29.7 h</div></div>
+      <button style="border:1px solid rgba(20,20,40,.08);border-radius:999px;background:rgba(255,255,255,.85);color:#14142B;font-weight:600;font-size:16px;min-height:50px">Ask for a fix</button>
+      <div style="font-size:14px;color:#4B4E60;text-align:center">A 30 minute break is taken off each full day.</div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{isResults}}" hint-placeholder-val="{{false}}">
+    <div style="flex:1;overflow:auto;padding:40px 20px 12px;display:flex;flex-direction:column;gap:16px">
+      <div style="padding:0 4px"><div style="font-size:15px;font-weight:500;color:#4B4E60">This week</div><h1 style="margin:2px 0 0;font-size:32px;font-weight:700;letter-spacing:-0.025em">My results</h1></div>
+      <div class="g" style="border-radius:26px;padding:6px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))">
+        <div style="padding:14px 16px"><div style="font-size:14px;color:#4B4E60">Meetings booked</div><div style="font-size:30px;font-weight:700;letter-spacing:-0.02em;margin-top:2px">9</div></div>
+        <div style="padding:14px 16px"><div style="font-size:14px;color:#4B4E60">Calls</div><div style="font-size:30px;font-weight:700;letter-spacing:-0.02em;margin-top:2px">769</div></div>
+      </div>
+      <div class="g" style="border-radius:26px;padding:18px 22px"><div style="display:flex;justify-content:space-between;font-size:15px"><span style="font-weight:500">Today's call target</span><span><span style="font-weight:600">186</span><span style="color:#4B4E60"> of 200</span></span></div><div style="height:10px;border-radius:999px;background:rgba(255,255,255,.6);margin-top:10px;overflow:hidden"><div style="height:100%;width:93%;border-radius:999px;background:linear-gradient(90deg,#7A66FF,#4F3BE0)"></div></div></div>
+      <div class="g" style="border-radius:26px;padding:4px 22px">
+        <div class="r"><div><div style="font-weight:600">Fri 18 Dec</div><div style="font-size:14px;color:#4B4E60">186 calls</div></div><div style="font-size:16px;font-weight:600">2 booked</div></div><div class="r"><div><div style="font-weight:600">Thu 17 Dec</div><div style="font-size:14px;color:#4B4E60">181 calls</div></div><div style="font-size:16px;font-weight:600">2 booked</div></div><div class="r"><div><div style="font-weight:600">Wed 16 Dec</div><div style="font-size:14px;color:#4B4E60">198 calls</div></div><div style="font-size:16px;font-weight:600">2 booked</div></div><div class="r" style="border-bottom:0"><div><div style="font-weight:600">Tue 15 Dec</div><div style="font-size:14px;color:#4B4E60">204 calls</div></div><div style="font-size:16px;font-weight:600">3 booked</div></div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{isPay}}" hint-placeholder-val="{{false}}">
+    <div style="flex:1;overflow:auto;padding:40px 20px 12px;display:flex;flex-direction:column;gap:16px">
+      <div style="padding:0 4px"><div style="font-size:15px;font-weight:500;color:#4B4E60">Paid every 2 weeks</div><h1 style="margin:2px 0 0;font-size:32px;font-weight:700;letter-spacing:-0.025em">My pay</h1></div>
+      <div class="g" style="border-radius:32px;padding:26px 24px"><div style="font-size:15px;color:#4B4E60">Earned so far</div><div style="font-size:44px;font-weight:700;letter-spacing:-0.03em;margin-top:4px">2,970<span style="font-size:20px;font-weight:500;color:#4B4E60"> EGP</span></div><div style="font-size:15px;color:#4B4E60;margin-top:6px">29.7 hours at 100 EGP per hour</div></div>
+      <div class="g" style="border-radius:26px;padding:4px 22px">
+        <div class="r"><span style="color:#4B4E60">Expected this period</span><span style="font-weight:600">7,770 EGP</span></div>
+        <div class="r"><span style="color:#4B4E60">Period ends</span><span style="font-weight:600">Mon 28 Dec</span></div>
+        <div class="r"><span style="color:#4B4E60">Pay day</span><span style="font-weight:600">[YOUR PAY DAY]</span></div>
+        <div class="r" style="border-bottom:0"><span style="color:#4B4E60">Paid by</span><span style="font-weight:600">[PAYOUT METHOD]</span></div>
+      </div>
+      <div class="g" style="border-radius:26px;padding:18px 22px"><div style="font-size:16px;font-weight:600">Payslips</div><div style="font-size:15px;color:#4B4E60;margin-top:4px;line-height:1.45">Your first payslip appears here after 28 Dec.</div></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{showTabs}}" hint-placeholder-val="{{false}}">
+    <div class="g" style="flex:none;margin:8px 20px 20px;padding:6px;border-radius:999px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px">
+      <button sc-camel-on-click="{{goToday}}" style="border:0;border-radius:999px;min-height:46px;font-size:15px;font-weight:600;background:{{tab.todayBg}};color:{{tab.todayFg}}">Today</button>
+      <button sc-camel-on-click="{{goHours}}" style="border:0;border-radius:999px;min-height:46px;font-size:15px;font-weight:600;background:{{tab.hoursBg}};color:{{tab.hoursFg}}">Hours</button>
+      <button sc-camel-on-click="{{goResults}}" style="border:0;border-radius:999px;min-height:46px;font-size:15px;font-weight:600;background:{{tab.resBg}};color:{{tab.resFg}}">Results</button>
+      <button sc-camel-on-click="{{goPay}}" style="border:0;border-radius:999px;min-height:46px;font-size:15px;font-weight:600;background:{{tab.payBg}};color:{{tab.payFg}}">Pay</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:390,&quot;height&quot;:844}}">
+class Component extends DCLogic {
+  renderVals() {
+    const st = this.state || {};
+    const screen = st.screen || 'login';
+    const out = !!st.out;
+    const calls = st.calls === undefined ? 186 : st.calls;
+    const conv = st.conv === undefined ? 41 : st.conv;
+    const meet = st.meet === undefined ? 2 : st.meet;
+    const go = (s) => () => this.setState({screen:s});
+    const bg = (k) => screen===k ? '#14142B' : 'transparent';
+    const fg = (k) => screen===k ? '#FFFFFF' : '#3A3C47';
+    return {
+      isLogin:screen==='login',isToday:screen==='today',isHours:screen==='hours',isPay:screen==='pay',isResults:screen==='results',goResults:go('results'),showTabs:screen!=='login',
+      goToday:go('today'),goHours:go('hours'),goPay:go('pay'),
+      toggleClock:() => this.setState({out:!out}),
+      calls:String(calls),callsUp:() => this.setState({calls:calls+1}),callsDown:() => this.setState({calls:Math.max(0,calls-1)}),conv:String(conv),meet:String(meet),convUp:() => this.setState({conv:conv+1}),convDown:() => this.setState({conv:Math.max(0,conv-1)}),meetUp:() => this.setState({meet:meet+1}),meetDown:() => this.setState({meet:Math.max(0,meet-1)}),
+      clock: out
+        ? {chip:'Clocked out',dot:'#B4B7C3',sub:'Worked 13:30 to 19:42',btn:'Clock in',btnBg:'linear-gradient(180deg,#6B57F5,#4F3BE0)'}
+        : {chip:'Working',dot:'#30A46C',sub:'Clocked in at 13:30',btn:'Clock out',btnBg:'#14142B'},
+      tab:{todayBg:bg('today'),todayFg:fg('today'),hoursBg:bg('hours'),hoursFg:fg('hours'),payBg:bg('pay'),payFg:fg('pay'),resBg:bg('results'),resFg:fg('results')}
+    };
+  }
+}
+</script>
+
+
+</body></html>
