@@ -78,11 +78,12 @@ export function Numbers({ rows }: { rows: NumberRow[] }) {
         const total = totals[r.id] ?? 0;
         return (
           <div key={r.id} className="border-b border-line py-3 last:border-b-0">
-            <div className="flex items-center gap-3">
-              <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <div className="min-w-0 flex-[1_1_8rem]">
                 <div className="text-base font-medium break-words">{r.name}</div>
                 {r.target ? <div className="text-[13px] text-ink-2">Target {formatValue(r.kind, r.target)}</div> : null}
               </div>
+              <div className="ml-auto flex flex-none items-center gap-3">
               {quick ? (
                 <button type="button" onClick={() => step(r.id, -1)} disabled={total <= 0} aria-label={`One fewer ${r.name}`}
                   className="btn btn-secondary !h-11 !min-h-11 !w-11 !p-0 text-xl disabled:opacity-40">−</button>
@@ -96,6 +97,7 @@ export function Numbers({ rows }: { rows: NumberRow[] }) {
               ) : null}
               <button type="button" onClick={() => setOpen(open === r.id ? null : r.id)} aria-expanded={open === r.id}
                 className="btn btn-secondary btn-sm flex-none">{open === r.id ? "Close" : quick ? "More" : "Add"}</button>
+              </div>
             </div>
 
             {r.dimensions.length && Object.keys(splits[r.id] ?? {}).length ? (

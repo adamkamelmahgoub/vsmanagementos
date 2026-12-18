@@ -45,7 +45,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
               </div>
             </div>
             <span className={`${s.is_on ? "status status-ok" : "status"} flex-none`}>{s.is_on ? "On" : "Off"}</span>
-            <div className="flex flex-none flex-wrap gap-2">
+            <div className="flex max-w-full flex-initial flex-wrap gap-2">
               <Link href={`/reports/preview?schedule=${s.id}`} className="btn btn-secondary btn-sm">Preview</Link>
               {canEdit ? (
                 <>

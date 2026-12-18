@@ -56,7 +56,8 @@ export function rangeLabel(start: string, end: string): string {
 }
 
 export function money(amount: number): string {
-  return new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(Math.round(amount));
+  // Exact to the piastre or cent: a rate of 95.5 must not read as 96. Whole amounts show no decimals.
+  return new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(amount);
 }
 
 /** "13:30" from a Postgres time value like "13:30:00". */

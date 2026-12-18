@@ -117,7 +117,7 @@ export default async function HoursPage({ searchParams }: PageProps<"/hours">) {
                   {s.client_id ? `, ${clientName.get(s.client_id) ?? "client"}` : ", no client"}
                 </div>
               </div>
-              <div className="flex flex-none flex-wrap gap-2">
+              <div className="flex max-w-full flex-initial flex-wrap gap-2">
                 {canEdit ? <Link href={`/hours/fix?agent=${s.agent_id}&date=${s.business_date}`} className="btn btn-secondary btn-sm">Fix</Link> : null}
                 {canApprove ? (
                   <form action={approveShift.bind(null, s.id, weekStart)}>

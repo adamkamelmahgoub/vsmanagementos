@@ -82,7 +82,7 @@ export default async function MetricsPage({ searchParams }: PageProps<"/metrics"
                   </form>
                 ) : null}
                 {canEdit ? (
-                  <div className="flex flex-none flex-wrap items-center gap-2">
+                  <div className="flex max-w-full flex-initial flex-wrap items-center gap-2">
                     {!m.is_archived && prev ? (
                       <form action={moveMetric.bind(null, m.id, prev.id, here)}><button className="btn btn-secondary btn-sm !px-3" aria-label={`Move ${m.name} up`}>Up</button></form>
                     ) : null}

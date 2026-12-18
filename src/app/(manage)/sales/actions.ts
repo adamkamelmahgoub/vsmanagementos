@@ -26,7 +26,7 @@ export async function addDeal(form: FormData): Promise<void> {
   const supabase = await createClient();
   const { error } = await supabase.from("deals").insert(values);
   revalidatePath("/sales");
-  finish("/sales", error?.message);
+  finish("/sales", error?.message, "Deal added.");
 }
 
 export async function saveDeal(id: string, form: FormData): Promise<void> {

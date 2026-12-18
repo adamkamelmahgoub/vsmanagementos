@@ -47,8 +47,11 @@ body::before {
 button, input, select, textarea { font-family: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: default; opacity: 0.6; }
-a { color: var(--color-ink); }
-a:hover { color: var(--color-accent); }
+/* In the base layer, so a colour set on a link (white text on a dark button) is not overridden. */
+@layer base {
+  a { color: var(--color-ink); }
+  a:hover { color: var(--color-accent); }
+}
 
 :focus-visible {
   outline: 2px solid var(--color-accent);
@@ -128,6 +131,11 @@ a:hover { color: var(--color-accent); }
     font-weight: 600;
     box-shadow: inset 0 1px 0 #fff, 0 6px 16px rgba(40, 35, 110, 0.1);
   }
+  /* On a short computer screen the whole menu still fits without scrolling. */
+  @media (min-width: 768px) and (max-height: 880px) {
+    .nav-item { min-height: 38px; }
+    .nav-section { padding-top: 8px; }
+  }
   .nav-section {
     padding: 12px 14px 4px;
     font-size: 12px;
@@ -199,6 +207,10 @@ a:hover { color: var(--color-accent); }
     border-bottom: 1px solid var(--color-line);
   }
   .row:last-child { border-bottom: 0; }
+
+  /* Still scrolls when the menu is taller than the screen, without showing a scroll bar. */
+  .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
 
   .notice {
     padding: 12px 16px;

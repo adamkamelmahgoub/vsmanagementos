@@ -12,6 +12,8 @@ function NavList({ groups, user }: { groups: NavGroup[]; user: { name: string; r
   const path = usePathname();
   return (
     <>
+      {/* The links take the space that is left and scroll inside it, without a scroll bar, so the person and Log out always stay in view. */}
+      <div className="no-scrollbar flex min-h-0 flex-1 flex-col gap-[3px] overflow-y-auto">
       {groups.map((group, i) => (
         <div key={group.label ?? i} className="flex flex-col gap-[3px]">
           {group.label ? <div className="nav-section">{group.label}</div> : null}
@@ -26,13 +28,14 @@ function NavList({ groups, user }: { groups: NavGroup[]; user: { name: string; r
           ))}
         </div>
       ))}
-      <div className="tile mt-auto flex items-center gap-2.5 p-2.5">
+      </div>
+      <div className="tile mt-2 flex flex-none items-center gap-2.5 p-2.5">
         <div className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-ink text-[13px] font-semibold text-white" aria-hidden="true">
           {initials(user.name)}
         </div>
         <div className="min-w-0 flex-1 text-sm leading-[1.3] font-semibold">
-          <div className="break-words">{user.name}</div>
-          <div className="text-[13px] font-normal text-ink-2">{user.role}</div>
+          <div className="truncate" title={user.name}>{user.name}</div>
+          <div className="truncate text-[13px] font-normal text-ink-2">{user.role}</div>
         </div>
         <form action="/auth/signout" method="post">
           <button className="btn btn-secondary btn-sm !min-h-9 !px-3 !text-[13px]">Log out</button>
@@ -61,9 +64,9 @@ export function Sidebar(props: { groups: NavGroup[]; user: { name: string; role:
     <>
       <nav
         aria-label="Main"
-        className="glass sticky top-[18px] hidden h-[calc(100dvh-36px)] w-[236px] flex-none flex-col gap-[3px] overflow-y-auto !rounded-[30px] px-3 pt-5 pb-3 md:flex"
+        className="glass sticky top-[18px] hidden h-[calc(100dvh-36px)] w-[236px] flex-none flex-col gap-[3px] overflow-hidden !rounded-[30px] px-3 pt-5 pb-3 md:flex"
       >
-        <div className="px-2.5 pb-4"><Logo /></div>
+        <div className="flex-none px-2.5 pb-4"><Logo /></div>
         <NavList {...props} />
       </nav>
 
@@ -82,10 +85,10 @@ export function Sidebar(props: { groups: NavGroup[]; user: { name: string; role:
           <button className="absolute inset-0 border-0 bg-[rgba(20,20,43,0.25)]" aria-label="Close menu" onClick={() => setOpen(false)} />
           <nav
             aria-label="Main"
-            className="glass absolute inset-y-3 left-3 flex w-[min(280px,calc(100vw-24px))] flex-col gap-[3px] overflow-y-auto !rounded-[30px] px-3 pt-4 pb-3"
+            className="glass absolute inset-y-3 left-3 flex w-[min(280px,calc(100vw-24px))] flex-col gap-[3px] overflow-hidden !rounded-[30px] px-3 pt-4 pb-3"
             style={{ background: "linear-gradient(135deg,rgba(255,255,255,.92),rgba(255,255,255,.8))" }}
           >
-            <div className="flex items-center justify-between px-2.5 pb-3">
+            <div className="flex flex-none items-center justify-between px-2.5 pb-3">
               <Logo />
               <button className="btn btn-secondary !h-11 !w-11 !p-0" aria-label="Close menu" onClick={() => setOpen(false)}>
                 <Icon name="close" size={20} />

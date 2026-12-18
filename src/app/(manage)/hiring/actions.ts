@@ -26,7 +26,7 @@ export async function addCandidate(form: FormData): Promise<void> {
   const supabase = await createClient();
   const { error } = await supabase.from("candidates").insert(values);
   revalidatePath("/hiring");
-  finish("/hiring", error?.message);
+  finish("/hiring", error?.message, "Candidate added.");
 }
 
 export async function saveCandidate(id: string, form: FormData): Promise<void> {
