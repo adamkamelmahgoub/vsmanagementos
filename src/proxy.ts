@@ -48,10 +48,12 @@ export async function proxy(request: NextRequest) {
     },
   });
 
-  // Checks the session with Supabase and refreshes it when needed.
-  const { data } = await supabase.auth.getUser();
+  // Checks the login and refreshes it when it is about to expire. The token's signature is checked
+  // here against the project's public signing key (cached for 10 minutes), so a normal page load
+  // does not wait for a call to Supabase. A forged or expired token is rejected all the same.
+  const { data } = await supabase.auth.getClaims();
 
-  if (!data.user && !isPublic) {
+  if (!data?.claims?.sub && !isPublic) {
     const login = new URL("/login", request.url);
     const redirect = NextResponse.redirect(login);
     for (const c of response.cookies.getAll()) redirect.cookies.set(c);

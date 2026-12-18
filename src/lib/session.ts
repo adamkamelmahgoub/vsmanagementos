@@ -30,11 +30,12 @@ export const loadSession = cache(async (): Promise<Raw | null> => {
   }
 
   // A database that does not have the whoami function yet: read the same things the longer way.
-  const { data: user } = await supabase.auth.getUser();
-  if (!user.user) return null;
+  const { data: claims } = await supabase.auth.getClaims();
+  const userId = claims?.claims?.sub;
+  if (!userId) return null;
   const [{ data: profile }, { data: permissions }, { data: basics }] = await Promise.all([
-    supabase.from("profiles").select("id, email, full_name, role, status").eq("id", user.user.id).maybeSingle(),
-    supabase.from("user_permissions").select("area, can_view, can_edit").eq("user_id", user.user.id),
+    supabase.from("profiles").select("id, email, full_name, role, status").eq("id", userId).maybeSingle(),
+    supabase.from("user_permissions").select("area, can_view, can_edit").eq("user_id", userId),
     supabase.rpc("company_basics").maybeSingle(),
   ]);
   if (!profile) return null;
