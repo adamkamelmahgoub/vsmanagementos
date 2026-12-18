@@ -5,14 +5,16 @@ import { useActionState, useState } from "react";
 import { FormMessage, SubmitButton } from "@/components/form-bits";
 import { inviteUser } from "../actions";
 
-export function InviteForm({ roles, initial, from }: {
+export function InviteForm({ roles, initial, from, clients, client }: {
   roles: { value: string; label: string; hint: string }[]; initial: string; from: "users" | "agents";
+  clients: { id: string; name: string }[]; client: string;
 }) {
   const [state, action] = useActionState(inviteUser, {});
   // Kept in state so a refused invite does not wipe what was typed.
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [role, setRole] = useState(roles.some((r) => r.value === initial) ? initial : roles[0]?.value ?? "");
+  const [clientId, setClientId] = useState(client);
   return (
     <form action={action} className="glass flex max-w-[560px] flex-col gap-5 p-6">
       <FormMessage state={state} />
@@ -38,6 +40,16 @@ export function InviteForm({ roles, initial, from }: {
           </label>
         ))}
       </fieldset>
+      {role === "client_viewer" ? (
+        <div className="flex flex-col gap-2">
+          <label htmlFor="client_id" className="label">Client</label>
+          <select id="client_id" name="client_id" required value={clientId} onChange={(e) => setClientId(e.target.value)} className="field">
+            <option value="" disabled>Choose</option>
+            {clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+          <div className="hint">They see this client&apos;s shared results only. Never pay, cost, profit or another client.</div>
+        </div>
+      ) : null}
       <div className="flex flex-wrap gap-2.5">
         <SubmitButton pending="Sending…">Send invite</SubmitButton>
         <Link href={from === "agents" ? "/agents" : "/users"} className="btn btn-secondary">Cancel</Link>

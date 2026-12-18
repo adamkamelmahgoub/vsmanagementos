@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/page-header";
 import { redirect } from "next/navigation";
 import { requireStaff } from "@/lib/auth";
 import { ROLE_LABEL, ROLES, type Role } from "@/lib/permissions";
+import { createClient } from "@/lib/supabase/server";
 import { InviteForm } from "./invite-form";
 
 export const metadata: Metadata = { title: "Invite user" };
@@ -18,11 +19,13 @@ const HINT: Record<Role, string> = {
 
 export default async function InvitePage({ searchParams }: PageProps<"/users/invite">) {
   const viewer = await requireStaff();
-  const { role } = await searchParams;
+  const { role, client } = await searchParams;
   const viaUsers = viewer.can("users", true);
   const viaAgents = viewer.can("agents", true) && viewer.role !== "team_lead";
   if (!viaUsers && !viaAgents) redirect("/today");
   const fromAgents = role === "agent";
+  const supabase = await createClient();
+  const { data: clients } = viaUsers ? await supabase.from("clients").select("id, name").eq("is_active", true).order("name") : { data: [] };
 
   // Without Users access, only agents can be added.
   const roles = ROLES
@@ -31,7 +34,10 @@ export default async function InvitePage({ searchParams }: PageProps<"/users/inv
   return (
     <>
       <PageHeader title={fromAgents || !viaUsers ? "Add agent" : "Invite user"} subtitle={fromAgents || !viaUsers ? "Agents" : "Users"} />
-      <InviteForm roles={roles} initial={fromAgents || !viaUsers ? "agent" : "agent"} from={fromAgents || !viaUsers ? "agents" : "users"} />
+      <InviteForm
+        roles={roles} initial={role === "client_viewer" && viaUsers ? "client_viewer" : "agent"} from={fromAgents || !viaUsers ? "agents" : "users"}
+        clients={clients ?? []} client={typeof client === "string" ? client : ""}
+      />
     </>
   );
 }

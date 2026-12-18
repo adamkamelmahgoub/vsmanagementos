@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { getViewer } from "@/lib/auth";
+import { loadSession } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { businessDate, isoWeekday, periodFor, type PayPeriodRule } from "@/lib/pay-period";
 import { clockTime, shortTime } from "@/lib/time";
@@ -10,17 +11,17 @@ export type Basics = {
   timeZone: string;
   rule: PayPeriodRule;
   defaultLimit: number;
+  idleMinutes: number;
   today: string;
   /** Wall-clock time now in the company time zone, "13:30". */
   nowTime: string;
+  /** The moment this request was served, in milliseconds. */
+  nowMs: number;
 };
 
 /** Company settings every screen needs, read once per request. */
 export const getBasics = cache(async (): Promise<Basics> => {
-  const supabase = await createClient();
-  const { data } = await supabase.rpc("company_basics").maybeSingle<{
-    timezone: string; pay_period_anchor: string; pay_period_days: number; workdays: number[]; default_daily_limit_hours: number;
-  }>();
+  const data = (await loadSession())?.basics ?? null;
   const timeZone = data?.timezone ?? "Africa/Cairo";
   const now = new Date();
   return {
@@ -29,8 +30,10 @@ export const getBasics = cache(async (): Promise<Basics> => {
       ? { anchor: data.pay_period_anchor, days: data.pay_period_days, workdays: data.workdays }
       : { anchor: "2026-12-15", days: 14, workdays: [1, 2, 3, 4, 5] },
     defaultLimit: Number(data?.default_daily_limit_hours ?? 8),
+    idleMinutes: Number(data?.idle_minutes ?? 30),
     today: businessDate(now, timeZone),
     nowTime: clockTime(now, timeZone),
+    nowMs: now.getTime(),
   };
 });
 
@@ -50,6 +53,9 @@ export type Agent = {
   clientName: string | null;
   /** null when the viewer may not see pay. */
   rate: number | null;
+  /** A rate change that is waiting for the next pay period. */
+  nextRate: number | null;
+  nextRateFrom: string | null;
   payoutMethod: string | null;
   payVisible: boolean;
 };
@@ -61,18 +67,21 @@ export async function loadAgents(opts: { id?: string; includeRemoved?: boolean }
   let agentsQ = supabase.from("agents").select("id, phone, daily_limit_hours, shift_start, shift_end, shift_days, team_lead_id");
   let profilesQ = supabase.from("profiles").select("id, full_name, email, status").eq("role", "agent");
   let assignQ = supabase.from("assignments").select("agent_id, client_id, clients(name)").is("ended_on", null);
-  let payQ = supabase.from("agent_pay").select("agent_id, hourly_rate_egp, payout_method");
+  let payQ = supabase.from("agent_pay").select("agent_id, payout_method");
+  let rateQ = supabase.from("agent_rate_now").select("agent_id, hourly_rate_egp, next_rate_egp, next_from");
   if (opts.id) {
     agentsQ = agentsQ.eq("id", opts.id);
     profilesQ = profilesQ.eq("id", opts.id);
     assignQ = assignQ.eq("agent_id", opts.id);
     payQ = payQ.eq("agent_id", opts.id);
+    rateQ = rateQ.eq("agent_id", opts.id);
   }
-  const [agents, profiles, assigns, pay, viewer] = await Promise.all([agentsQ, profilesQ, assignQ, payQ, getViewer()]);
+  const [agents, profiles, assigns, pay, rates, viewer] = await Promise.all([agentsQ, profilesQ, assignQ, payQ, rateQ, getViewer()]);
 
   const profileById = new Map((profiles.data ?? []).map((p) => [p.id, p]));
   const assignById = new Map((assigns.data ?? []).map((a) => [a.agent_id, a]));
   const payById = new Map((pay.data ?? []).map((p) => [p.agent_id, p]));
+  const rateById = new Map((rates.data ?? []).map((r) => [r.agent_id, r]));
   const payVisible = viewer?.can("payroll") ?? false;
 
   return (agents.data ?? [])
@@ -82,6 +91,7 @@ export async function loadAgents(opts: { id?: string; includeRemoved?: boolean }
       const asg = assignById.get(a.id);
       const client = asg?.clients as { name: string } | { name: string }[] | null | undefined;
       const money = payById.get(a.id);
+      const rate = rateById.get(a.id);
       return [{
         id: a.id,
         name: p.full_name,
@@ -96,7 +106,9 @@ export async function loadAgents(opts: { id?: string; includeRemoved?: boolean }
         teamLeadId: a.team_lead_id,
         clientId: asg?.client_id ?? null,
         clientName: (Array.isArray(client) ? client[0]?.name : client?.name) ?? null,
-        rate: money?.hourly_rate_egp == null ? null : Number(money.hourly_rate_egp),
+        rate: rate?.hourly_rate_egp == null ? null : Number(rate.hourly_rate_egp),
+        nextRate: rate?.next_rate_egp == null ? null : Number(rate.next_rate_egp),
+        nextRateFrom: rate?.next_from ?? null,
         payoutMethod: money?.payout_method ?? null,
         payVisible,
       } satisfies Agent];

@@ -49,3 +49,13 @@ export async function askForFix(_prev: FormState, form: FormData): Promise<FormS
   revalidatePath("/agent", "layout");
   redirect("/agent/hours?asked=1");
 }
+
+/** One change to one of the agent's numbers. The database checks it is theirs and keeps every change. */
+export async function logNumber(metric: string, delta: number, dims: Record<string, string>, note: string): Promise<{ error?: string; total?: number }> {
+  await requireViewer();
+  if (!Number.isFinite(delta) || delta === 0) return { error: "Nothing to add." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("log_metric", { p_metric: metric, p_delta: delta, p_dims: dims ?? {}, p_note: note || null });
+  if (error) return { error: error.message };
+  return { total: Number(data) };
+}

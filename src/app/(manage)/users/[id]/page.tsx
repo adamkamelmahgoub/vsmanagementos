@@ -10,6 +10,7 @@ import {
   type Permission, type Role, type Status,
 } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
+import { getBasics } from "@/lib/team";
 import { resendInvite, resetPermissions, setStatus } from "../actions";
 import { DetailsForm, PermissionsForm } from "./user-forms";
 
@@ -24,18 +25,18 @@ export default async function UserPage({ params, searchParams }: PageProps<"/use
   if (!UUID.test(id)) notFound();
 
   const supabase = await createClient();
-  const [{ data: user }, { data: perms }, { data: basics }] = await Promise.all([
-    supabase.from("profiles")
-      .select("id, email, full_name, role, status, invited_at, first_login_at, last_login_at").eq("id", id).maybeSingle(),
+  const [{ data: user }, { data: perms }, basics, { data: clients }] = await Promise.all([
+    supabase.from("profiles").select("*").eq("id", id).maybeSingle(),
     supabase.from("user_permissions").select("area, can_view, can_edit").eq("user_id", id),
-    supabase.rpc("company_basics").maybeSingle<{ timezone: string }>(),
+    getBasics(),
+    supabase.from("clients").select("id, name").order("name"),
   ]);
   if (!user) notFound();
 
   const role = user.role as Role;
   const status = user.status as Status;
   const permissions = (perms ?? []) as Permission[];
-  const timeZone = basics?.timezone ?? "Africa/Cairo";
+  const timeZone = basics.timeZone;
   const isOwner = viewer.role === "owner";
   const isSelf = viewer.id === user.id;
   // Mirrors the database rules, so buttons that would be refused are not shown.
@@ -90,7 +91,8 @@ export default async function UserPage({ params, searchParams }: PageProps<"/use
       <div className="flex flex-wrap items-start gap-[18px]">
         <div className="flex min-w-0 flex-[3_1_420px] flex-col gap-[18px]">
           <DetailsForm
-            key={`${user.full_name}:${role}`}
+            key={`${user.full_name}:${role}:${user.client_id ?? ""}`}
+            clients={clients ?? []} clientId={user.client_id ?? null}
             id={user.id} name={user.full_name} email={user.email} role={role}
             roles={ROLES.map((r) => ({ value: r, label: ROLE_LABEL[r] }))}
             canEdit={canEdit} canChangeRole={canEdit && isOwner}

@@ -15,6 +15,9 @@ const schema = z.object({
   workdays: z.array(z.coerce.number().int().min(1).max(7)).min(1, "Choose at least one workday."),
   default_daily_limit_hours: z.coerce.number().gt(0, "The daily limit must be more than 0.").max(24),
   egp_per_usd: z.union([z.literal(""), z.coerce.number().gt(0, "The exchange rate must be more than 0.")]),
+  idle_minutes: z.coerce.number().int().min(5, "The idle limit is at least 5 minutes.").max(240),
+  commission_percent: z.coerce.number().min(0, "Commission cannot be negative.").max(100),
+  invoice_due_days: z.coerce.number().int().min(0).max(120),
   email_from_name: z.string().trim().min(1, "Enter the sender name.").max(80),
   email_from_address: z.string().trim().toLowerCase().pipe(z.email("Enter a valid sender address.")),
 });

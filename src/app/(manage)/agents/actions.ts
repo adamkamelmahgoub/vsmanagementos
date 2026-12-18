@@ -61,21 +61,39 @@ export async function saveAgent(id: string, _prev: FormState, form: FormData): P
 const paySchema = z.object({
   hourly_rate_egp: z.union([z.literal(""), z.coerce.number().min(0, "The rate cannot be negative.").max(100000)]),
   payout_method: z.string().trim().max(120),
+  starts: z.enum(["next", "now"]).default("next"),
 });
 
+/**
+ * Pay. A rate belongs to a whole pay period: a change starts with the next period
+ * unless "this pay period" is chosen. A first rate always covers the current period.
+ */
 export async function savePay(id: string, _prev: FormState, form: FormData): Promise<FormState> {
   await requireArea("payroll", true);
   const parsed = paySchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const supabase = await createClient();
-  const { error } = await supabase.from("agent_pay").upsert({
-    agent_id: id,
-    hourly_rate_egp: parsed.data.hourly_rate_egp === "" ? null : parsed.data.hourly_rate_egp,
-    payout_method: parsed.data.payout_method || null,
-  }, { onConflict: "agent_id" });
-  if (error) return { error: error.message };
+  const [{ data: now }, payout] = await Promise.all([
+    supabase.from("agent_rate_now").select("hourly_rate_egp, next_rate_egp").eq("agent_id", id).maybeSingle(),
+    supabase.from("agent_pay").upsert({ agent_id: id, payout_method: parsed.data.payout_method || null }, { onConflict: "agent_id" }),
+  ]);
+  if (payout.error) return { error: payout.error.message };
+
+  const rate = parsed.data.hourly_rate_egp;
+  let note = "Saved.";
+  if (rate !== "") {
+    const current = now?.hourly_rate_egp == null ? null : Number(now.hourly_rate_egp);
+    const waiting = now?.next_rate_egp == null ? null : Number(now.next_rate_egp);
+    const changed = parsed.data.starts === "now" ? rate !== current || waiting !== null : rate !== (waiting ?? current);
+    if (changed) {
+      const { data: from, error } = await supabase.rpc("set_agent_rate", { p_agent: id, p_rate: rate, p_this_period: parsed.data.starts === "now" });
+      if (error) return { error: error.message };
+      note = `Saved. The rate of ${rate} EGP applies from ${from}.`;
+    }
+  }
   revalidatePath("/agents", "layout");
-  return { ok: "Saved." };
+  revalidatePath("/payroll");
+  return { ok: note };
 }
 
 export async function setLogin(id: string, on: boolean): Promise<void> {

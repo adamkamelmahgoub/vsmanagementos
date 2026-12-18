@@ -13,7 +13,7 @@ export default async function SettingsPage() {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("settings")
-    .select("company_name, timezone, pay_period_anchor, pay_period_days, workdays, default_daily_limit_hours, egp_per_usd, email_from_name, email_from_address")
+    .select("*")
     .maybeSingle();
 
   const zones = Intl.supportedValuesOf("timeZone");
@@ -30,6 +30,9 @@ export default async function SettingsPage() {
             ...data,
             default_daily_limit_hours: Number(data.default_daily_limit_hours),
             egp_per_usd: data.egp_per_usd === null ? null : Number(data.egp_per_usd),
+            idle_minutes: Number(data.idle_minutes ?? 30),
+            commission_percent: Number(data.commission_percent ?? 10),
+            invoice_due_days: Number(data.invoice_due_days ?? 14),
           } as SettingsValues}
           zones={zones}
           today={businessDate(new Date(), data.timezone)}

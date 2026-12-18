@@ -7,6 +7,7 @@ import { savePermissions, updateDetails } from "../actions";
 export function DetailsForm(props: {
   id: string; name: string; email: string; role: string;
   roles: { value: string; label: string }[]; canEdit: boolean; canChangeRole: boolean;
+  clients: { id: string; name: string }[]; clientId: string | null;
 }) {
   const [state, action] = useActionState(updateDetails.bind(null, props.id), {});
   return (
@@ -33,6 +34,16 @@ export function DetailsForm(props: {
               : "Only the owner can change a role."}
           </div>
         </div>
+        {props.role === "client_viewer" ? (
+          <div className="flex flex-col gap-2">
+            <label htmlFor="client_id" className="label">Client</label>
+            <select id="client_id" name="client_id" defaultValue={props.clientId ?? ""} disabled={!props.canEdit} className="field">
+              <option value="">Not linked yet</option>
+              {props.clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+            <div className="hint">They see this client&apos;s shared results only.</div>
+          </div>
+        ) : null}
       </div>
       {props.canEdit ? <div><SubmitButton>Save details</SubmitButton></div> : null}
     </form>

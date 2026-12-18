@@ -15,6 +15,7 @@ const inviteSchema = z.object({
   full_name: z.string().trim().min(1, "Enter a name.").max(120),
   email: z.string().trim().toLowerCase().pipe(z.email("Enter a valid email address.")),
   role: z.enum(ROLES),
+  client_id: z.union([z.literal(""), z.uuid()]).optional(),
 });
 
 export async function inviteUser(_prev: FormState, form: FormData): Promise<FormState> {
@@ -22,6 +23,8 @@ export async function inviteUser(_prev: FormState, form: FormData): Promise<Form
   const parsed = inviteSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const { full_name, email, role } = parsed.data;
+  const client_id = role === "client_viewer" ? parsed.data.client_id || null : null;
+  if (role === "client_viewer" && !client_id) return { error: "Choose the client this person belongs to." };
   const viaUsers = viewer.can("users", true);
   const viaAgents = role === "agent" && viewer.can("agents", true) && viewer.role !== "team_lead";
   if (!viaUsers && !viaAgents) return { error: "You cannot add this kind of user." };
@@ -38,7 +41,7 @@ export async function inviteUser(_prev: FormState, form: FormData): Promise<Form
   if (existing) {
     // A removed user is brought back, so their history stays in one place.
     id = existing.id;
-    const { error } = await supabase.from("profiles").update({ full_name, role, status: "active" }).eq("id", id);
+    const { error } = await supabase.from("profiles").update({ full_name, role, status: "active", client_id }).eq("id", id);
     if (error) return { error: error.message };
   } else {
     // The login itself can only be created by the server; the profile is written
@@ -48,7 +51,7 @@ export async function inviteUser(_prev: FormState, form: FormData): Promise<Form
       return { error: created.error?.message ?? "Could not create the login." };
     }
     id = created.data.user.id;
-    const { error } = await supabase.from("profiles").insert({ id, email, full_name, role });
+    const { error } = await supabase.from("profiles").insert({ id, email, full_name, role, ...(client_id ? { client_id } : {}) });
     if (error) {
       await admin.auth.admin.deleteUser(id);
       return { error: error.message };
@@ -87,6 +90,7 @@ export async function resendInvite(id: string): Promise<void> {
 const detailsSchema = z.object({
   full_name: z.string().trim().min(1, "Enter a name.").max(120),
   role: z.enum(ROLES).optional(),
+  client_id: z.union([z.literal(""), z.uuid()]).optional(),
 });
 
 export async function updateDetails(id: string, _prev: FormState, form: FormData): Promise<FormState> {
@@ -94,8 +98,10 @@ export async function updateDetails(id: string, _prev: FormState, form: FormData
   const parsed = detailsSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
-  const patch: { full_name: string; role?: Role } = { full_name: parsed.data.full_name };
+  const patch: { full_name: string; role?: Role; client_id?: string | null } = { full_name: parsed.data.full_name };
   if (viewer.role === "owner" && parsed.data.role) patch.role = parsed.data.role;
+  // The client link is only sent by the form for client viewers.
+  if (parsed.data.client_id !== undefined) patch.client_id = parsed.data.client_id || null;
 
   const supabase = await createClient();
   const { data, error } = await supabase.from("profiles").update(patch).eq("id", id).select("id");

@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { loadSession } from "@/lib/session";
 import { homeFor, STAFF_ROLES, type Area, type Permission, type Role, type Status } from "@/lib/permissions";
 
 export type Viewer = {
@@ -10,23 +10,18 @@ export type Viewer = {
   name: string;
   role: Role;
   status: Status;
+  /** For a client viewer: the client they belong to. */
+  clientId: string | null;
   permissions: Permission[];
   can: (area: Area, edit?: boolean) => boolean;
 };
 
 /** The signed-in user with their role and switches, or null. Read once per request. */
 export const getViewer = cache(async (): Promise<Viewer | null> => {
-  const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) return null;
-
-  const [{ data: profile }, { data: perms }] = await Promise.all([
-    supabase.from("profiles").select("id, email, full_name, role, status").eq("id", auth.user.id).maybeSingle(),
-    supabase.from("user_permissions").select("area, can_view, can_edit").eq("user_id", auth.user.id),
-  ]);
-  if (!profile) return null;
-
-  const permissions = (perms ?? []) as Permission[];
+  const session = await loadSession();
+  if (!session?.profile) return null;
+  const { profile } = session;
+  const permissions = session.permissions as Permission[];
   const role = profile.role as Role;
   return {
     id: profile.id,
@@ -34,6 +29,7 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
     name: profile.full_name,
     role,
     status: profile.status as Status,
+    clientId: profile.client_id ?? null,
     permissions,
     can: (area, edit = false) =>
       role === "owner" || permissions.some((p) => p.area === area && (edit ? p.can_edit : p.can_view)),

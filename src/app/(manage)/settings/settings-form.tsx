@@ -9,6 +9,7 @@ export type SettingsValues = {
   company_name: string; timezone: string; pay_period_anchor: string; pay_period_days: number;
   workdays: number[]; default_daily_limit_hours: number; egp_per_usd: number | null;
   email_from_name: string; email_from_address: string;
+  idle_minutes: number; commission_percent: number; invoice_due_days: number;
 };
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -40,6 +41,9 @@ export function SettingsForm({ values, zones, today }: { values: SettingsValues;
   const [rate, setRate] = useState(values.egp_per_usd === null ? "" : String(values.egp_per_usd));
   const [fromName, setFromName] = useState(values.email_from_name);
   const [fromAddress, setFromAddress] = useState(values.email_from_address);
+  const [idle, setIdle] = useState(String(values.idle_minutes));
+  const [commission, setCommission] = useState(String(values.commission_percent));
+  const [due, setDue] = useState(String(values.invoice_due_days));
 
   const preview = useMemo(() => {
     try {
@@ -112,6 +116,25 @@ export function SettingsForm({ values, zones, today }: { values: SettingsValues;
             <input id="egp_per_usd" name="egp_per_usd" type="number" inputMode="decimal" step="0.0001" min={0} value={rate} onChange={(e) => setRate(e.target.value)} placeholder="Not set" className="field" />
             <div className="hint">Used to turn agent cost in EGP into USD for client profit.</div>
           </div>
+        </Card>
+
+        <Card title="Rules" hint="The numbers behind flags, commission and invoices.">
+          <div className="flex flex-col gap-2">
+            <label htmlFor="idle_minutes" className="label">Idle flag after (minutes)</label>
+            <input id="idle_minutes" name="idle_minutes" type="number" inputMode="numeric" min={5} max={240} required value={idle} onChange={(e) => setIdle(e.target.value)} className="field" />
+            <div className="hint">An agent who is clocked in and logs nothing for this long is flagged in Activity.</div>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="flex flex-col gap-2">
+              <label htmlFor="commission_percent" className="label">Sales commission (%)</label>
+              <input id="commission_percent" name="commission_percent" type="number" inputMode="decimal" min={0} max={100} step="0.5" required value={commission} onChange={(e) => setCommission(e.target.value)} className="field" />
+            </div>
+            <div className="flex flex-col gap-2">
+              <label htmlFor="invoice_due_days" className="label">Invoices due after (days)</label>
+              <input id="invoice_due_days" name="invoice_due_days" type="number" inputMode="numeric" min={0} max={120} required value={due} onChange={(e) => setDue(e.target.value)} className="field" />
+            </div>
+          </div>
+          <div className="hint">Commission is this share of a new client&apos;s first month, worked out when a deal is won.</div>
         </Card>
 
         <Card title="Email sender" hint="Login codes, invites, reports and payslips are sent from this address through Resend.">

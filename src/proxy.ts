@@ -2,12 +2,34 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 const PUBLIC = ["/login", "/auth/signout"];
+// Reachable with no login at all: the public client results pages and the scheduled sender (which checks its own secret).
+const OPEN = ["/r", "/api/cron"];
+
+/**
+ * A client's own address, for example usp.victorysync.com/client, shows that client's public results page.
+ * Any client works the same way: the first part of the host name is the page address.
+ */
+function clientHost(request: NextRequest): string | null {
+  const host = (request.headers.get("host") ?? "").toLowerCase().split(":")[0];
+  const app = (process.env.NEXT_PUBLIC_APP_URL ?? "").replace(/^https?:\/\//, "").split(/[/:]/)[0].toLowerCase();
+  const m = /^([a-z0-9][a-z0-9-]{1,60})\.victorysync\.com$/.exec(host);
+  if (!m || host === app || ["www", "app", "os", "join"].includes(m[1])) return null;
+  return m[1];
+}
 
 export async function proxy(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const path = request.nextUrl.pathname;
   const isPublic = PUBLIC.some((p) => path === p || path.startsWith(`${p}/`));
+
+  const slug = clientHost(request);
+  if (slug && (path === "/client" || path === "/")) {
+    const to = request.nextUrl.clone();
+    to.pathname = `/r/${slug}`;
+    return NextResponse.rewrite(to);
+  }
+  if (OPEN.some((p) => path === p || path.startsWith(`${p}/`))) return NextResponse.next();
 
   // Not configured yet: only the login page (which explains what is missing) is reachable.
   if (!url || !key) {

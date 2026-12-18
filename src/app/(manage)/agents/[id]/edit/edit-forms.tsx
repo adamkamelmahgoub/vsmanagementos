@@ -96,7 +96,7 @@ export function AgentForm({ values, clients, leads }: {
   );
 }
 
-export function PayForm({ id, rate, payout }: { id: string; rate: string; payout: string }) {
+export function PayForm({ id, rate, payout, waiting }: { id: string; rate: string; payout: string; waiting: string | null }) {
   const [state, action] = useActionState(savePay.bind(null, id), {});
   const [r, setR] = useState(rate);
   const [p, setP] = useState(payout);
@@ -113,10 +113,19 @@ export function PayForm({ id, rate, payout }: { id: string; rate: string; payout
           <input id="hourly_rate_egp" name="hourly_rate_egp" type="number" inputMode="decimal" step="0.01" min={0} value={r} onChange={(e) => setR(e.target.value)} placeholder="Not set" className="field" />
         </div>
         <div className="flex flex-col gap-2">
+          <label htmlFor="starts" className="label">A new rate starts</label>
+          <select id="starts" name="starts" defaultValue="next" className="field">
+            <option value="next">Next pay period</option>
+            <option value="now">This pay period</option>
+          </select>
+        </div>
+        <div className="flex flex-col gap-2">
           <label htmlFor="payout_method" className="label">Paid by</label>
           <input id="payout_method" name="payout_method" maxLength={120} value={p} onChange={(e) => setP(e.target.value)} placeholder="For example: bank transfer" className="field" />
         </div>
       </div>
+      {waiting ? <div className="hint">{waiting}</div> : null}
+      <div className="hint">A rate covers a whole pay period. Periods that are already approved keep the rate they had.</div>
       <div><SubmitButton>Save pay</SubmitButton></div>
     </form>
   );

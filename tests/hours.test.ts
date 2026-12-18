@@ -30,7 +30,8 @@ beforeAll(async () => {
 
   clientId = (await sql<{ id: string }>("insert into public.clients (name) values ('Acme') returning id"))[0].id;
   await sql("update public.agents set team_lead_id = $1 where id = $2", [lead, agentA]);
-  await sql("insert into public.agent_pay (agent_id, hourly_rate_egp, payout_method) values ($1, 100, 'Bank'), ($2, 120, 'Wallet')", [agentA, agentB]);
+  await sql("insert into public.agent_pay (agent_id, payout_method) values ($1, 'Bank'), ($2, 'Wallet')", [agentA, agentB]);
+  await sql("insert into public.agent_rates (agent_id, effective_from, hourly_rate_egp) values ($1, '2026-01-01', 100), ($2, '2026-01-01', 120)", [agentA, agentB]);
   await sql("insert into public.agent_notes (agent_id, body, author_id) values ($1, 'Private note', $2)", [agentA, owner]);
   // A finished week in the past, for both agents.
   await addShift(agentA, "2026-11-02", "2026-11-02T12:00:00Z", "2026-11-02T20:00:00Z");
@@ -65,7 +66,7 @@ describe("an agent sees only their own data", () => {
   });
 
   it("cannot read another agent's pay rate, or management notes about themself", async () => {
-    const pay = await as(db, agentA, (q) => q<{ hourly_rate_egp: string }>("select hourly_rate_egp from public.agent_pay"));
+    const pay = await as(db, agentA, (q) => q<{ hourly_rate_egp: string }>("select hourly_rate_egp from public.agent_rates"));
     expect(pay).toHaveLength(1);
     expect(Number(pay[0].hourly_rate_egp)).toBe(100);
     expect(await as(db, agentA, (q) => q("select * from public.agent_notes"))).toHaveLength(0);
@@ -81,7 +82,7 @@ describe("an agent sees only their own data", () => {
       "insert into public.shifts (agent_id, business_date, clock_in) values ($1, '2026-11-03', now())",
       "update public.shifts set clock_out = now() where agent_id = $1",
       "delete from public.shifts where agent_id = $1",
-      "update public.agent_pay set hourly_rate_egp = 999 where agent_id = $1 returning agent_id",
+      "update public.agent_pay set payout_method = 'x' where agent_id = $1 returning agent_id",
       "insert into public.absences (agent_id, business_date) values ($1, '2026-11-03')",
       "update public.agents set daily_limit_hours = 24 where id = $1 returning id",
     ]) {
@@ -142,7 +143,7 @@ describe("manager and finance", () => {
     expect((await as(db, manager, (q) => q("select * from public.agents"))).length).toBe(2);
     expect((await as(db, manager, (q) => q("select * from public.shifts"))).length).toBeGreaterThanOrEqual(2);
     expect(await as(db, manager, (q) => q("select * from public.agent_pay"))).toHaveLength(0);
-    await expect(as(db, manager, (q) => q("update public.agent_pay set hourly_rate_egp = 1 returning agent_id")))
+    await expect(as(db, manager, (q) => q("update public.agent_pay set payout_method = 'x' returning agent_id")))
       .resolves.toHaveLength(0);
   });
 

@@ -43,7 +43,8 @@ export default async function EditAgentPage({ params }: PageProps<"/agents/[id]/
             leads={(leads ?? []).map((l) => ({ id: l.id, name: l.full_name }))}
           />
         ) : null}
-        {canPay ? <PayForm id={agent.id} rate={agent.rate === null ? "" : String(agent.rate)} payout={agent.payoutMethod ?? ""} /> : null}
+        {canPay ? <PayForm id={agent.id} rate={agent.rate === null ? "" : String(agent.rate)} payout={agent.payoutMethod ?? ""}
+          waiting={agent.nextRate !== null && agent.nextRateFrom ? `A change to ${agent.nextRate} EGP is waiting. It starts on ${agent.nextRateFrom}.` : null} /> : null}
         {canEdit ? (
           <div className="hint px-1">
             The agent&apos;s name and email are part of their login. {viewer.can("users") ? <Link href={`/users/${agent.id}`}>Change them in Users.</Link> : "The owner changes them in Users."}

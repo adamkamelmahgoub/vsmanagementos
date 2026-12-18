@@ -9,7 +9,10 @@
     "lint": "eslint",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "bootstrap:owner": "node --env-file=.env.local scripts/bootstrap-owner.mjs"
+    "bootstrap:owner": "node --env-file=.env.local scripts/bootstrap-owner.mjs",
+    "import:hours": "node --env-file=.env.local scripts/import-hours.mjs",
+    "import:results": "node --env-file=.env.local scripts/import-client-results.mjs",
+    "db:bundle": "node scripts/bundle-migrations.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
