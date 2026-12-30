@@ -84,6 +84,6 @@ export async function hire(id: string): Promise<void> {
   try { await sendInvite(c.email, c.full_name, viewer.name); } catch (e) { console.error("[hiring] invite email failed", e); sent = false; }
   revalidatePath("/hiring");
   revalidatePath("/agents", "layout");
-  if (viewer.can("agents", true)) redirect(`/agents/${agentId}/edit`);
+  if (viewer.can("agents", true)) redirect(`/agents/${agentId}/edit?invited=${sent ? "sent" : "failed"}`);
   finish("/hiring", null, sent ? `${c.full_name} is hired. Their login email is on its way.` : `${c.full_name} is hired, but the login email could not be sent. Resend it from Users.`);
 }

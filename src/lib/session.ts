@@ -9,6 +9,8 @@ type Raw = {
     company_name: string; timezone: string; pay_period_anchor: string; pay_period_days: number;
     workdays: number[]; default_daily_limit_hours: number; idle_minutes?: number;
   } | null;
+  /** The database is missing updates this version of the app needs. */
+  outdated?: boolean;
 };
 
 /**
@@ -39,5 +41,5 @@ export const loadSession = cache(async (): Promise<Raw | null> => {
     supabase.rpc("company_basics").maybeSingle(),
   ]);
   if (!profile) return null;
-  return { profile, permissions: permissions ?? [], basics: (basics as Raw["basics"]) ?? null };
+  return { profile, permissions: permissions ?? [], basics: (basics as Raw["basics"]) ?? null, outdated: error.code === "PGRST202" };
 });

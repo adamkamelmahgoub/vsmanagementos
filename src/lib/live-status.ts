@@ -10,6 +10,7 @@ export function liveStatus(agent: Agent, shifts: ShiftRow[], basics: Basics): Li
   if (open) return open.on_break ? { label: "On break", tone: "warn" } : { label: "Working", tone: "ok" };
   const today = shifts.filter((s) => s.agent_id === agent.id && s.business_date === basics.today);
   if (today.length) return { label: "Clocked out", tone: "idle" };
+  if (!agent.hasLoggedIn) return { label: "Invited", tone: "idle" };
   if (isScheduled(agent, basics.today) && shiftStarted(agent, basics)) return { label: "Not in", tone: "bad" };
   return { label: isScheduled(agent, basics.today) ? "Not started" : "Off today", tone: "idle" };
 }

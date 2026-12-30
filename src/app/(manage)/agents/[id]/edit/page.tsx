@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { InviteNotice } from "@/components/invite-notice";
 import { PageHeader } from "@/components/page-header";
 import { requireArea } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -11,9 +12,10 @@ export const metadata: Metadata = { title: "Edit agent" };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export default async function EditAgentPage({ params }: PageProps<"/agents/[id]/edit">) {
+export default async function EditAgentPage({ params, searchParams }: PageProps<"/agents/[id]/edit">) {
   const viewer = await requireArea("agents");
   const { id } = await params;
+  const { invited } = await searchParams;
   if (!UUID.test(id)) notFound();
   const canEdit = viewer.can("agents", true);
   const canPay = viewer.can("payroll", true);
@@ -31,6 +33,7 @@ export default async function EditAgentPage({ params }: PageProps<"/agents/[id]/
       <PageHeader title={agent.name} subtitle="Edit agent">
         <Link href={`/agents/${agent.id}`} className="btn btn-secondary">Back</Link>
       </PageHeader>
+      <InviteNotice invited={invited} email={agent.email} added />
       <div className="flex max-w-[760px] flex-col gap-[18px]">
         {canEdit ? (
           <AgentForm

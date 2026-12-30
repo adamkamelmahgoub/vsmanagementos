@@ -42,6 +42,8 @@ export type Agent = {
   name: string;
   email: string;
   status: Status;
+  /** False until they have logged in for the first time. */
+  hasLoggedIn: boolean;
   phone: string | null;
   limitHours: number;
   ownLimit: number | null;
@@ -65,7 +67,7 @@ export async function loadAgents(opts: { id?: string; includeRemoved?: boolean }
   const supabase = await createClient();
   const basics = await getBasics();
   let agentsQ = supabase.from("agents").select("id, phone, daily_limit_hours, shift_start, shift_end, shift_days, team_lead_id");
-  let profilesQ = supabase.from("profiles").select("id, full_name, email, status").eq("role", "agent");
+  let profilesQ = supabase.from("profiles").select("id, full_name, email, status, first_login_at").eq("role", "agent");
   let assignQ = supabase.from("assignments").select("agent_id, client_id, clients(name)").is("ended_on", null);
   let payQ = supabase.from("agent_pay").select("agent_id, payout_method");
   let rateQ = supabase.from("agent_rate_now").select("agent_id, hourly_rate_egp, next_rate_egp, next_from");
@@ -77,6 +79,9 @@ export async function loadAgents(opts: { id?: string; includeRemoved?: boolean }
     rateQ = rateQ.eq("agent_id", opts.id);
   }
   const [agents, profiles, assigns, pay, rates, viewer] = await Promise.all([agentsQ, profilesQ, assignQ, payQ, rateQ, getViewer()]);
+  // An unreadable list must never look like an empty team or an agent that does not exist.
+  const failed = agents.error ?? profiles.error;
+  if (failed) throw new Error(`Could not load agents: ${failed.message}`);
 
   const profileById = new Map((profiles.data ?? []).map((p) => [p.id, p]));
   const assignById = new Map((assigns.data ?? []).map((a) => [a.agent_id, a]));
@@ -97,6 +102,7 @@ export async function loadAgents(opts: { id?: string; includeRemoved?: boolean }
         name: p.full_name,
         email: p.email,
         status: p.status as Status,
+        hasLoggedIn: p.first_login_at !== null,
         phone: a.phone,
         limitHours: Number(a.daily_limit_hours ?? basics.defaultLimit),
         ownLimit: a.daily_limit_hours === null ? null : Number(a.daily_limit_hours),

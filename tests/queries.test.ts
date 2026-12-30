@@ -42,6 +42,7 @@ function literalKeys(src: string, at: number): string[] {
   return flat.split(",").map((part) => part.trim()).filter((part) => part && !part.startsWith("..."))
     .map((part) => /^"?([a-z_][a-z0-9_]*)"?\s*(:|$)/.exec(part)?.[1] ?? "").filter(Boolean);
 }
+const upserts: { file: string; table: string; keys: string[] }[] = [];
 const rpcs: Rpc[] = [];
 const tables = new Set<string>();
 
@@ -71,6 +72,8 @@ for (const file of files) {
     const cols = [...chain.matchAll(/\.(?:eq|neq|in|gte|lte|gt|lt|is|order|like|ilike)\(\s*"([a-z_][a-z0-9_]*)"/g)].map((c) => c[1]);
     if (cols.length) filters.push({ file: name, client: m[1], table: m[2], columns: cols });
     const w = /^\s*\.(insert|update|upsert)\(\s*\[?\s*\{/.exec(chain);
+    const up = /^\s*\.upsert\([\s\S]*?onConflict:\s*"([^"]+)"/.exec(chain);
+    if (up) upserts.push({ file: name, table: m[2], keys: up[1].split(",").map((k) => k.trim()) });
     if (w) {
       const at = m.index! + m[0].length + w[0].length - 1;
       writes.push({ file: name, client: m[1], table: m[2], how: w[1] === "update" ? "update" : "insert", columns: literalKeys(src, at) });
@@ -117,6 +120,11 @@ describe("the app's database calls match the schema", () => {
   });
   it("only uses tables that exist", () => {
     expect([...tables].filter((t) => !columns.has(t))).toEqual([]);
+  });
+  it("may update the key columns of every upsert, which the API also sets", () => {
+    expect(upserts.length).toBeGreaterThan(3);
+    const bad = upserts.flatMap((u) => u.keys.filter((k) => !writable.has(`update:${u.table}.${k}`)).map((k) => `${u.file}: ${u.table}.${k}`));
+    expect(bad).toEqual([]);
   });
   it("only selects columns that exist", () => {
     const bad = selects.flatMap((s) => s.columns.filter((c) => !columns.get(s.table)?.has(c)).map((c) => `${s.file}: ${s.table}.${c}`));

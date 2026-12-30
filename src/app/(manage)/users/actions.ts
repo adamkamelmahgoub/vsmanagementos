@@ -34,6 +34,15 @@ export async function inviteUser(_prev: FormState, form: FormData): Promise<Form
   const admin = createAdminClient();
   let id: string;
 
+  // Checked before anything is created, so a refused invite never leaves half an agent behind.
+  if (role === "agent") {
+    const { error } = await supabase.from("agents").select("id").limit(1);
+    if (error) {
+      console.error("[users] agents table not readable", error);
+      return { error: "Agents cannot be added yet: the database is missing an update. Nothing was created and no email was sent." };
+    }
+  }
+
   const { data: existing } = await admin.from("profiles").select("id, status").eq("email", email).maybeSingle();
   if (existing && existing.status !== "removed") return { error: "That email already has a login." };
   if (existing && !viaUsers) return { error: "That email belonged to a removed user. Ask the owner to bring them back in Users." };
@@ -67,14 +76,18 @@ export async function inviteUser(_prev: FormState, form: FormData): Promise<Form
   }
   revalidatePath("/users");
   revalidatePath("/agents", "layout");
-  if (role === "agent" && !viaUsers) redirect(`/agents/${id}/edit`);
-  redirect(role === "agent" && form.get("from") === "agents" ? `/agents/${id}/edit` : `/users/${id}?invited=${sent ? "sent" : "failed"}`);
+  const toAgent = role === "agent" && (!viaUsers || form.get("from") === "agents");
+  redirect(`${toAgent ? `/agents/${id}/edit` : `/users/${id}`}?invited=${sent ? "sent" : "failed"}`);
 }
 
-export async function resendInvite(id: string): Promise<void> {
-  const viewer = await requireArea("users", true);
+export async function resendInvite(id: string, from: "users" | "agents"): Promise<void> {
+  const viewer = await requireStaff();
   const supabase = await createClient();
-  const { data } = await supabase.from("profiles").select("email, full_name, status").eq("id", id).maybeSingle();
+  const { data } = await supabase.from("profiles").select("email, full_name, status, role").eq("id", id).maybeSingle();
+  // The same people who may add this user may send the invite again.
+  const allowed = viewer.can("users", true)
+    || (data?.role === "agent" && viewer.can("agents", true) && viewer.role !== "team_lead");
+  if (!allowed) redirect("/today");
   let sent = false;
   if (data?.status === "active") {
     try {
@@ -84,7 +97,7 @@ export async function resendInvite(id: string): Promise<void> {
       console.error("[users] invite email failed", e);
     }
   }
-  redirect(`/users/${id}?invited=${sent ? "sent" : "failed"}`);
+  redirect(`/${from === "agents" ? "agents" : "users"}/${id}?invited=${sent ? "sent" : "failed"}`);
 }
 
 const detailsSchema = z.object({
@@ -135,16 +148,18 @@ export async function resetPermissions(id: string): Promise<void> {
   await requireOwner();
   const supabase = await createClient();
   const { data: target } = await supabase.from("profiles").select("role").eq("id", id).maybeSingle();
+  let failed: string | undefined;
   if (target) {
     const { data: defaults } = await supabase
       .from("role_default_permissions").select("area, can_view, can_edit").eq("role", target.role);
     if (defaults?.length) {
-      await supabase.from("user_permissions")
+      const { error } = await supabase.from("user_permissions")
         .upsert(defaults.map((d) => ({ user_id: id, ...d })), { onConflict: "user_id,area" });
+      failed = error?.message;
     }
   }
   revalidatePath("/users", "layout");
-  redirect(`/users/${id}`);
+  redirect(failed ? `/users/${id}?error=${encodeURIComponent(failed)}` : `/users/${id}`);
 }
 
 export async function setStatus(id: string, status: "active" | "paused" | "removed"): Promise<void> {

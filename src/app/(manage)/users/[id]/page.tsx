@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SubmitButton } from "@/components/form-bits";
+import { InviteNotice } from "@/components/invite-notice";
 import { PageHeader } from "@/components/page-header";
 import { describeAudit, formatWhen, type AuditEntry } from "@/lib/audit";
 import { requireArea } from "@/lib/auth";
@@ -80,12 +81,7 @@ export default async function UserPage({ params, searchParams }: PageProps<"/use
         <Link href={role === "agent" ? "/users?show=agents" : "/users"} className="btn btn-secondary">Back</Link>
       </PageHeader>
 
-      {invited === "sent" ? <div className="notice notice-ok" role="status">Invite email sent to {user.email}.</div> : null}
-      {invited === "failed" ? (
-        <div className="notice notice-bad" role="alert">
-          The login exists, but the invite email could not be sent. They can still log in at the login page with {user.email}.
-        </div>
-      ) : null}
+      <InviteNotice invited={invited} email={user.email} />
       {typeof errorParam === "string" ? <div className="notice notice-bad" role="alert">{errorParam}</div> : null}
 
       <div className="flex flex-wrap items-start gap-[18px]">
@@ -137,7 +133,7 @@ export default async function UserPage({ params, searchParams }: PageProps<"/use
             {canEdit && !isSelf ? (
               <div className="flex flex-col gap-2.5">
                 {status === "active" && !user.first_login_at ? (
-                  <form action={resendInvite.bind(null, user.id)}>
+                  <form action={resendInvite.bind(null, user.id, "users")}>
                     <SubmitButton className="btn btn-secondary w-full" pending="Sending…">Send invite again</SubmitButton>
                   </form>
                 ) : null}

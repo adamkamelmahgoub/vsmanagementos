@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { Avatar } from "@/components/avatar";
 import { SubmitButton } from "@/components/form-bits";
+import { InviteNotice } from "@/components/invite-notice";
 import { PageHeader } from "@/components/page-header";
 import { formatWhen } from "@/lib/audit";
 import { requireArea } from "@/lib/auth";
@@ -13,6 +14,7 @@ import { addDays } from "@/lib/pay-period";
 import { createClient } from "@/lib/supabase/server";
 import { currentPeriod, getBasics, isScheduled, loadAbsences, loadAgents, loadShifts, shiftStarted, shiftText } from "@/lib/team";
 import { clockTime, dayLabel, hoursText, money, rangeLabel, toHours } from "@/lib/time";
+import { resendInvite } from "../../users/actions";
 import { setLogin } from "../actions";
 import { NoteForm } from "./note-form";
 
@@ -37,7 +39,7 @@ function Line({ label, children }: { label: string; children: ReactNode }) {
 export default async function AgentPage({ params, searchParams }: PageProps<"/agents/[id]">) {
   const viewer = await requireArea("agents");
   const { id } = await params;
-  const { error } = await searchParams;
+  const { error, invited } = await searchParams;
   if (!UUID.test(id)) notFound();
 
   const basics = await getBasics();
@@ -84,6 +86,7 @@ export default async function AgentPage({ params, searchParams }: PageProps<"/ag
     <>
       <PageHeader title={agent.name} subtitle="Agents" />
       <Link href="/agents" className="btn btn-secondary self-start">Back to agents</Link>
+      <InviteNotice invited={invited} email={agent.email} />
       {typeof error === "string" ? <div className="notice notice-bad" role="alert">{error}</div> : null}
 
       <div className="flex flex-wrap items-start gap-[18px]">
@@ -103,11 +106,16 @@ export default async function AgentPage({ params, searchParams }: PageProps<"/ag
           <Line label="Phone">{agent.phone ?? "Not set"}</Line>
           <Line label="Email">{agent.email}</Line>
           {agent.payVisible ? <Line label="Paid by">{agent.payoutMethod ?? "Not set"}</Line> : null}
-          <Line label="App login">{agent.status === "active" ? "On" : agent.status === "paused" ? "Off" : "Removed"}</Line>
+          <Line label="App login">{agent.status === "active" ? (agent.hasLoggedIn ? "On" : "Invited, not logged in yet") : agent.status === "paused" ? "Off" : "Removed"}</Line>
           {canEdit || canPay ? (
             <div className="flex flex-wrap gap-2.5 pt-3">
               {canEdit ? <Link href={`/agents/${agent.id}/edit`} className="btn btn-secondary">Edit</Link> : null}
               {canPay ? <Link href={`/agents/${agent.id}/edit#pay`} className="btn btn-secondary">Change rate</Link> : null}
+              {canEdit && viewer.role !== "team_lead" && agent.status === "active" && !agent.hasLoggedIn ? (
+                <form action={resendInvite.bind(null, agent.id, "agents")}>
+                  <SubmitButton className="btn btn-secondary" pending="Sending…">Send invite again</SubmitButton>
+                </form>
+              ) : null}
               {canEdit && agent.status !== "removed" ? (
                 <form action={setLogin.bind(null, agent.id, agent.status !== "active")}>
                   <SubmitButton className="btn btn-secondary" pending="Saving…">
