@@ -70,6 +70,14 @@ export function describeAudit(e: AuditEntry, names: Map<string, string>): string
     return parts.length ? `${actor} changed ${parts.join(", ")}` : null;
   }
 
+  if (e.table_name === "shift_changes") {
+    const row = e.action === "delete" ? b : a;
+    const who = names.get(String(row.agent_id)) ?? "an agent";
+    if (e.action === "delete") return `${actor} put ${who} back on the usual shift for ${row.business_date}`;
+    if (row.is_off) return `${actor} took away ${who}'s shift on ${row.business_date}`;
+    return `${actor} set ${who}'s shift on ${row.business_date} to ${String(row.starts).slice(0, 5)} to ${String(row.ends).slice(0, 5)}`;
+  }
+
   if (e.table_name === "role_default_permissions") return null;
   return `${actor} ${e.action === "insert" ? "added to" : e.action === "delete" ? "deleted from" : "changed"} ${e.table_name}`;
 }

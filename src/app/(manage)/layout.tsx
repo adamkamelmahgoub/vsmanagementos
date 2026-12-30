@@ -13,6 +13,9 @@ export default async function ManageLayout({ children }: LayoutProps<"/">) {
     const items: NavGroup["items"] = SECTIONS
       .filter((s) => s.group === label && viewer.can(s.area))
       .map((s) => ({ href: `/${s.area}`, label: s.title, icon: s.area }));
+    if (label === "Team" && viewer.can("hours")) {
+      items.splice(items.findIndex((i) => i.icon === "hours"), 0, { href: "/schedule", label: "Schedule", icon: "schedule" });
+    }
     if (label === "Setup" && viewer.role === "owner") {
       items.push({ href: "/settings", label: "Settings", icon: "settings" });
     }

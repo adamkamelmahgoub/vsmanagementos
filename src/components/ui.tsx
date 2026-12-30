@@ -2,12 +2,12 @@ import type { ReactNode } from "react";
 
 /** The strip of headline numbers at the top of a screen. */
 export function Stats({ children }: { children: ReactNode }) {
-  return <div className="glass grid grid-cols-[repeat(auto-fit,minmax(min(200px,100%),1fr))] p-2">{children}</div>;
+  return <div className="glass grid grid-cols-[repeat(auto-fit,minmax(min(150px,100%),1fr))] p-2">{children}</div>;
 }
 
 export function Stat({ label, value, unit, sub }: { label: string; value: ReactNode; unit?: string; sub?: ReactNode }) {
   return (
-    <div className="min-w-0 px-5 py-4">
+    <div className="min-w-0 px-3 py-4 sm:px-5">
       <div className="text-sm text-ink-2">{label}</div>
       <div className="mt-1 text-[26px] font-semibold tracking-[-0.02em] break-words">
         {value}{unit ? <span className="text-[17px] font-medium text-ink-2"> {unit}</span> : null}

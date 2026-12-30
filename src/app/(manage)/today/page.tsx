@@ -3,6 +3,7 @@ import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
 import { Empty, Panel, Stat, Stats } from "@/components/ui";
 import { requireStaff } from "@/lib/auth";
+import { shiftOn } from "@/lib/schedule";
 import { liveStatus } from "@/lib/live-status";
 import { formatValue, metricValues } from "@/lib/metric-math";
 import { loadMetrics, loadSums } from "@/lib/metrics";
@@ -71,7 +72,7 @@ export default async function TodayPage() {
   const needs: Need[] = [];
   const missed = shifts.filter((s) => s.missed_clock_out);
   if (sees.hours && missed.length) needs.push({ tone: "bad", text: `${missed.length} missed clock-out${missed.length === 1 ? "" : "s"} to correct`, detail: "Those days count as zero hours until the real times are entered.", href: `/hours?week=${addDays(missed[0].business_date, 1 - isoWeekday(missed[0].business_date))}`, action: "Open" });
-  if (notIn.length) needs.push({ tone: "bad", text: `${notIn.map((a) => a.name.split(" ")[0]).join(", ")} ${notIn.length === 1 ? "has" : "have"} not clocked in`, detail: `Shift started at ${notIn[0].shiftStart}.`, href: viewer.can("agents") ? "/agents" : "/hours", action: "Open" });
+  if (notIn.length) needs.push({ tone: "bad", text: `${notIn.map((a) => a.name.split(" ")[0]).join(", ")} ${notIn.length === 1 ? "has" : "have"} not clocked in`, detail: `Shift started at ${shiftOn(notIn[0], basics.today)?.start}.`, href: viewer.can("agents") ? "/agents" : "/hours", action: "Open" });
   const toApprove = shifts.filter((s) => s.clock_out && !s.missed_clock_out && s.approved_at === null);
   if (sees.hours && toApprove.length) needs.push({ tone: "warn", text: `${toApprove.length} closed shift${toApprove.length === 1 ? "" : "s"} to approve`, detail: "Client reports go out once the day's shifts are approved.", href: "/hours", action: "Approve" });
   if (sees.hours && (fixes ?? []).length) needs.push({ tone: "warn", text: `${fixes!.length} fix request${fixes!.length === 1 ? "" : "s"} from agents`, href: "/hours", action: "Review" });

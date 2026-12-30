@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireArea } from "@/lib/auth";
+import { field, finish } from "@/lib/flash";
 import { createClient } from "@/lib/supabase/server";
 
 export type FormState = { error?: string; ok?: string };
@@ -56,6 +57,36 @@ export async function saveAgent(id: string, _prev: FormState, form: FormData): P
 
   revalidatePath("/agents", "layout");
   redirect(`/agents/${id}`);
+}
+
+const BACK = /^\/(agents|clients)(\/[0-9a-f-]{36})?$/;
+
+/** Puts an agent on a client, moves them to another one, or takes them off. Applies from today. */
+export async function assignClient(id: string, back: string, form: FormData): Promise<void> {
+  await requireArea("agents", true);
+  const path = BACK.test(back) ? back : "/agents";
+  const client = field(form, "client_id");
+  const parsed = z.union([z.literal(""), z.uuid()]).safeParse(client);
+  if (!parsed.success || !z.uuid().safeParse(id).success) finish(path, "Choose an agent and a client from the list.");
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_agent_client", { p_agent: id, p_client: client || null });
+  if (error) finish(path, error.message);
+  const [{ data: agent }, { data: to }] = await Promise.all([
+    supabase.from("profiles").select("full_name").eq("id", id).maybeSingle(),
+    client ? supabase.from("clients").select("name").eq("id", client).maybeSingle() : Promise.resolve({ data: null }),
+  ]);
+  revalidatePath("/agents", "layout");
+  revalidatePath("/clients", "layout");
+  revalidatePath("/today");
+  finish(path, null, to ? `${agent?.full_name ?? "The agent"} now works for ${to.name}.` : `${agent?.full_name ?? "The agent"} has no client now.`);
+}
+
+/** The same, from the client's page, where the agent is what is chosen. */
+export async function addToClient(client: string, form: FormData): Promise<void> {
+  const agent = field(form, "agent_id");
+  const choice = new FormData();
+  choice.set("client_id", client);
+  await assignClient(agent, `/clients/${client}`, choice);
 }
 
 const paySchema = z.object({

@@ -4,15 +4,19 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { Avatar } from "@/components/avatar";
 import { SubmitButton } from "@/components/form-bits";
+import { ComingShifts } from "@/components/coming-shifts";
+import { ClientSelect } from "@/components/client-select";
 import { InviteNotice } from "@/components/invite-notice";
 import { PageHeader } from "@/components/page-header";
+import { Flash, Stat, Stats } from "@/components/ui";
 import { formatWhen } from "@/lib/audit";
 import { requireArea } from "@/lib/auth";
 import { DAY_LABEL, dayState, type DayKind } from "@/lib/day-state";
 import { liveStatus, TONE_CLASS } from "@/lib/live-status";
-import { addDays } from "@/lib/pay-period";
+import { timeLeft, usualDay } from "@/lib/outlook";
+import { addDays, isoWeekday } from "@/lib/pay-period";
 import { createClient } from "@/lib/supabase/server";
-import { currentPeriod, getBasics, isScheduled, loadAbsences, loadAgents, loadShifts, shiftStarted, shiftText } from "@/lib/team";
+import { currentPeriod, getBasics, isScheduled, loadAbsences, loadAgents, loadClientOptions, loadPay, loadShifts, shiftStarted, shiftText } from "@/lib/team";
 import { clockTime, dayLabel, hoursText, money, rangeLabel, toHours } from "@/lib/time";
 import { resendInvite } from "../../users/actions";
 import { setLogin } from "../actions";
@@ -39,18 +43,23 @@ function Line({ label, children }: { label: string; children: ReactNode }) {
 export default async function AgentPage({ params, searchParams }: PageProps<"/agents/[id]">) {
   const viewer = await requireArea("agents");
   const { id } = await params;
-  const { error, invited } = await searchParams;
+  const query = await searchParams;
   if (!UUID.test(id)) notFound();
 
   const basics = await getBasics();
   const period = currentPeriod(basics);
   const [[agent], absences, supabase] = await Promise.all([
-    loadAgents({ id, includeRemoved: true }), loadAbsences(period.start, period.end, id), createClient(),
+    loadAgents({ id, includeRemoved: true }), loadAbsences(period.start, addDays(period.end, 7), id), createClient(),
   ]);
   if (!agent) notFound();
-  const from = addDays(basics.today, -1) < period.start ? addDays(basics.today, -1) : period.start;
-  const [shifts, { data: notes }, { data: lead }] = await Promise.all([
-    loadShifts(from, period.end, id),
+  const weekStart = addDays(basics.today, 1 - isoWeekday(basics.today));
+  const lastStart = addDays(period.start, -basics.rule.days);
+  // The last cycle is read too: it holds the start of this week and the days a usual day is worked out from.
+  const [shifts, pay, lastPay, clients, { data: notes }, { data: lead }] = await Promise.all([
+    loadShifts(lastStart, period.end, id),
+    agent.payVisible ? loadPay(period.start) : null,
+    agent.payVisible ? loadPay(lastStart) : null,
+    viewer.can("agents", true) ? loadClientOptions() : [],
     supabase.from("agent_notes").select("id, body, created_at, author:profiles(full_name)").eq("agent_id", id)
       .order("created_at", { ascending: false }).limit(30),
     agent.teamLeadId
@@ -64,6 +73,14 @@ export default async function AgentPage({ params, searchParams }: PageProps<"/ag
   const inPeriod = shifts.filter((s) => s.business_date >= period.start);
   const periodSeconds = inPeriod.reduce((t, s) => t + s.worked_seconds, 0);
   const todaySeconds = shifts.filter((s) => s.business_date === basics.today).reduce((t, s) => t + s.worked_seconds, 0);
+
+  const weekSeconds = shifts.filter((s) => s.business_date >= weekStart).reduce((t, s) => t + s.worked_seconds, 0);
+  const earned = pay?.get(id)?.total ?? null;
+  const last = lastPay?.get(id);
+  const usual = usualDay(agent, shifts, basics.today);
+  const left = timeLeft({
+    agent, shifts: inPeriod, usual, today: basics.today, end: period.end, isOff: (d) => absences.has(`${id}:${d}`),
+  });
 
   const days = Array.from({ length: basics.rule.days }, (_, i) => addDays(period.start, i))
     .filter((d) => d <= basics.today)
@@ -86,8 +103,27 @@ export default async function AgentPage({ params, searchParams }: PageProps<"/ag
     <>
       <PageHeader title={agent.name} subtitle="Agents" />
       <Link href="/agents" className="btn btn-secondary self-start">Back to agents</Link>
-      <InviteNotice invited={invited} email={agent.email} />
-      {typeof error === "string" ? <div className="notice notice-bad" role="alert">{error}</div> : null}
+      <InviteNotice invited={query.invited} email={agent.email} />
+      <Flash params={query} />
+
+      <Stats>
+        <Stat label="Today" value={hoursText(todaySeconds)} unit="h" sub={status.label} />
+        <Stat label="This week" value={hoursText(weekSeconds)} unit="h" sub={`Since ${dayLabel(weekStart)}`} />
+        <Stat label="This cycle" value={hoursText(periodSeconds)} unit="h" sub={rangeLabel(period.start, period.end)} />
+        {agent.payVisible && earned !== null ? (
+          <>
+            <Stat label="Earned so far" value={agent.rate === null ? "No rate" : money(earned)} unit={agent.rate === null ? undefined : "EGP"} sub="This cycle, with bonuses and deductions" />
+            <Stat
+              label="Expected pay" value={agent.rate === null || left === null ? "Not known yet" : money(Math.round(earned + toHours(left) * agent.rate))}
+              unit={agent.rate === null || left === null ? undefined : "EGP"}
+              sub={agent.rate === null ? "Set an hourly rate first" : left === null ? "Set their shift times to see this" : `By ${dayLabel(period.end)}, with every planned shift worked`}
+            />
+            {last && (last.total !== 0 || last.status !== "to_check") ? (
+              <Stat label="Last cycle" value={money(last.total)} unit="EGP" sub={last.status === "paid" ? `Paid${last.paid_on ? ` ${dayLabel(last.paid_on)}` : ""}` : "Not paid yet"} />
+            ) : null}
+          </>
+        ) : null}
+      </Stats>
 
       <div className="flex flex-wrap items-start gap-[18px]">
         <div className="glass flex min-w-0 flex-[1_1_300px] flex-col p-6">
@@ -98,6 +134,12 @@ export default async function AgentPage({ params, searchParams }: PageProps<"/ag
               <div className={`${TONE_CLASS[status.tone]} mt-1 font-medium`}>{status.label}</div>
             </div>
           </div>
+          {canEdit && agent.status !== "removed" ? (
+            <div className="flex flex-col gap-2 border-t border-line py-[13px]">
+              <span className="text-[15px] text-ink-2">Client</span>
+              <ClientSelect agent={agent} clientId={agent.clientId} clients={clients} back={`/agents/${agent.id}`} />
+            </div>
+          ) : null}
           {agent.payVisible ? <Line label="Hourly rate">{agent.rate === null ? "Not set" : `${money(agent.rate)} EGP`}</Line> : null}
           <Line label="Daily limit">{agent.limitHours} hours{agent.ownLimit === null ? " (default)" : ""}</Line>
           <Line label="Shift">{shiftText(agent) ?? "Not set"}</Line>
@@ -109,7 +151,7 @@ export default async function AgentPage({ params, searchParams }: PageProps<"/ag
           <Line label="App login">{agent.status === "active" ? (agent.hasLoggedIn ? "On" : "Invited, not logged in yet") : agent.status === "paused" ? "Off" : "Removed"}</Line>
           {canEdit || canPay ? (
             <div className="flex flex-wrap gap-2.5 pt-3">
-              {canEdit ? <Link href={`/agents/${agent.id}/edit`} className="btn btn-secondary">Edit</Link> : null}
+              {canEdit ? <Link href={`/agents/${agent.id}/edit`} className="btn btn-secondary">Edit shift and daily limit</Link> : null}
               {canPay ? <Link href={`/agents/${agent.id}/edit#pay`} className="btn btn-secondary">Change rate</Link> : null}
               {canEdit && viewer.role !== "team_lead" && agent.status === "active" && !agent.hasLoggedIn ? (
                 <form action={resendInvite.bind(null, agent.id, "agents")}>
@@ -128,25 +170,12 @@ export default async function AgentPage({ params, searchParams }: PageProps<"/ag
         </div>
 
         <div className="flex min-w-0 flex-[2_1_400px] flex-col gap-[18px]">
-          <div className="glass grid grid-cols-[repeat(auto-fit,minmax(min(150px,100%),1fr))] p-2">
-            <div className="px-5 py-4">
-              <div className="text-sm text-ink-2">Hours this period</div>
-              <div className="mt-1 text-[28px] font-semibold tracking-[-0.02em]">{hoursText(periodSeconds)}</div>
-              <div className="mt-0.5 text-[13px] text-ink-2">{rangeLabel(period.start, period.end)}</div>
+          <div className="glass flex flex-col gap-1 p-[22px]">
+            <div className="mx-1 flex flex-wrap items-center justify-between gap-3">
+              <h2 className="m-0 text-xl font-semibold tracking-[-0.01em]">Coming shifts</h2>
+              {viewer.can("hours") ? <Link href="/schedule" className="btn btn-secondary btn-sm">{canEdit || viewer.can("hours", true) ? "Add or take away shifts" : "Open Schedule"}</Link> : null}
             </div>
-            {agent.payVisible ? (
-              <div className="px-5 py-4">
-                <div className="text-sm text-ink-2">Earned so far</div>
-                <div className="mt-1 text-[28px] font-semibold tracking-[-0.02em]">
-                  {agent.rate === null ? "No rate" : `${money(toHours(periodSeconds) * agent.rate)} EGP`}
-                </div>
-                <div className="mt-0.5 text-[13px] text-ink-2">Before bonuses and deductions</div>
-              </div>
-            ) : null}
-            <div className="px-5 py-4">
-              <div className="text-sm text-ink-2">Hours today</div>
-              <div className="mt-1 text-[28px] font-semibold tracking-[-0.02em]">{hoursText(todaySeconds)}</div>
-            </div>
+            <div className="px-1"><ComingShifts agent={agent} today={basics.today} absent={(d) => absences.has(`${id}:${d}`)} /></div>
           </div>
 
           <div className="glass flex flex-col gap-2.5 p-[22px]">

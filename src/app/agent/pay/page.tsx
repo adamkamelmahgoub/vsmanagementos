@@ -3,7 +3,8 @@ import Link from "next/link";
 import { requireViewer } from "@/lib/auth";
 import { addDays, periodFor } from "@/lib/pay-period";
 import { createClient } from "@/lib/supabase/server";
-import { getBasics, isScheduled, loadAgents } from "@/lib/team";
+import { timeLeft, usualDay } from "@/lib/outlook";
+import { getBasics, loadAbsences, loadAgents, loadShifts } from "@/lib/team";
 import { dayLabel, money, rangeLabel } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Pay" };
@@ -16,17 +17,22 @@ export default async function AgentPay() {
   const basics = await getBasics();
   const period = periodFor(basics.today, basics.rule);
   const supabase = await createClient();
-  const [{ data: rows }, [me], { data: slips }] = await Promise.all([
+  const [{ data: rows }, [me], shifts, absences, { data: slips }] = await Promise.all([
     supabase.rpc("my_pay", { p_start: basics.today }),
     loadAgents({ id: viewer.id }),
+    loadShifts(addDays(period.start, -basics.rule.days), period.end, viewer.id), loadAbsences(period.start, period.end, viewer.id),
     supabase.from("payslips").select("id, period_start, period_end, data").order("period_start", { ascending: false }).limit(26),
   ]);
   const pay = (rows as Pay[] | null)?.[0];
   const rate = Number(pay?.rate_egp ?? 0);
   const total = Number(pay?.total_egp ?? 0);
   const length = Math.round((Date.parse(period.end) - Date.parse(period.start)) / 86400000) + 1;
-  const daysLeft = me ? Array.from({ length }, (_, i) => addDays(period.start, i)).filter((d) => d > basics.today && isScheduled(me, d)).length : 0;
-  const expected = total + daysLeft * (me?.limitHours ?? basics.defaultLimit) * rate;
+  // The same sum the owner sees on Agents, so both read the same number.
+  const left = me ? timeLeft({
+    agent: me, shifts: shifts.filter((s) => s.business_date >= period.start), usual: usualDay(me, shifts, basics.today),
+    today: basics.today, end: period.end, isOff: (d) => absences.has(`${viewer.id}:${d}`),
+  }) : null;
+  const expected = left === null ? null : Math.round(total + (left / 3600) * rate);
 
   return (
     <>
@@ -58,12 +64,12 @@ export default async function AgentPay() {
           </div>
 
           <div className="glass !rounded-[26px] px-[22px] py-1">
-            <div className="row !py-[15px] text-base"><span className="flex-1 text-ink-2">Expected this period</span><span className="font-semibold">{rate ? `${money(expected)} EGP` : "Not known yet"}</span></div>
+            <div className="row !py-[15px] text-base"><span className="flex-1 text-ink-2">Expected this period</span><span className="font-semibold">{rate && expected !== null ? `${money(expected)} EGP` : "Not known yet"}</span></div>
             <div className="row !py-[15px] text-base"><span className="flex-1 text-ink-2">Pay period</span><span className="font-semibold">{rangeLabel(period.start, period.end)}</span></div>
             <div className="row !py-[15px] text-base"><span className="flex-1 text-ink-2">Period ends</span><span className="font-semibold">{dayLabel(period.end)}</span></div>
             <div className="row !py-[15px] text-base"><span className="flex-1 text-ink-2">Paid by</span><span className="font-semibold">{me?.payoutMethod ?? "Not set yet"}</span></div>
           </div>
-          <div className="hint text-center">Expected pay assumes full days on your remaining shift days. You are paid after the period is checked and approved.</div>
+          <div className="hint text-center">Expected pay assumes you work every shift left in this period. You are paid after the period is checked and approved.</div>
         </div>
 
         <div className="glass min-w-0 flex-[1_1_320px] !rounded-[26px] px-[22px] py-4">

@@ -3,7 +3,9 @@ import Link from "next/link";
 import { SubmitButton } from "@/components/form-bits";
 import { requireViewer } from "@/lib/auth";
 import { addDays } from "@/lib/pay-period";
-import { getBasics, loadAgents, loadShifts } from "@/lib/team";
+import { ComingShifts } from "@/components/coming-shifts";
+import { shiftOn, timesText } from "@/lib/schedule";
+import { getBasics, loadAbsences, loadAgents, loadShifts } from "@/lib/team";
 import { clockTime, dayLabel, hoursText } from "@/lib/time";
 import { agentFills, loadMetrics, loadSums } from "@/lib/metrics";
 import { clock } from "./actions";
@@ -16,11 +18,14 @@ export default async function AgentToday({ searchParams }: PageProps<"/agent">) 
   const { error, missed } = await searchParams;
   const basics = await getBasics();
   const tz = basics.timeZone;
-  const [[me], shifts, metrics, sums] = await Promise.all([
+  const [[me], shifts, metrics, sums, absences] = await Promise.all([
     loadAgents({ id: viewer.id }), loadShifts(addDays(basics.today, -2), basics.today, viewer.id),
     loadMetrics(), loadSums(addDays(basics.today, -1), basics.today),
+    loadAbsences(basics.today, addDays(basics.today, 6), viewer.id),
   ]);
 
+  const absent = (d: string) => absences.has(`${viewer.id}:${d}`);
+  const todayShift = me && !absent(basics.today) ? shiftOn(me, basics.today) : null;
   const open = shifts.find((s) => s.clock_out === null);
   // A shift belongs to the day it started on, so an open shift from before midnight is still "today's" work.
   const day = open?.business_date ?? basics.today;
@@ -42,7 +47,7 @@ export default async function AgentToday({ searchParams }: PageProps<"/agent">) 
     : {
         chip: "Clocked out", dot: "",
         sub: lastDone ? `Worked ${clockTime(lastDone.clock_in, tz)} to ${clockTime(lastDone.clock_out!, tz)}`
-          : me?.shiftStart ? `Your shift starts at ${me.shiftStart}` : "You have not clocked in today",
+          : todayShift?.start ? `Your shift starts at ${todayShift.start}` : "You have not clocked in today",
       };
 
   const date = new Intl.DateTimeFormat("en-GB", { timeZone: tz, weekday: "long", day: "numeric", month: "long" }).format(new Date());
@@ -105,10 +110,16 @@ export default async function AgentToday({ searchParams }: PageProps<"/agent">) 
         {numbers.length ? <Numbers key={day} rows={numbers} /> : null}
         <div className="glass min-w-0 px-[22px] py-1">
           <div className="row !py-[15px] text-base"><span className="flex-1 text-ink-2">Client</span><span className="font-semibold">{me?.clientName ?? "Not assigned yet"}</span></div>
-          <div className="row !py-[15px] text-base"><span className="flex-1 text-ink-2">Shift</span><span className="font-semibold">{me?.shiftStart ? `${me.shiftStart} to ${me.shiftEnd ?? "?"}` : "Not set"}</span></div>
+          <div className="row !py-[15px] text-base"><span className="flex-1 text-ink-2">Today&apos;s shift</span><span className="font-semibold">{todayShift ? timesText(todayShift) : "Off today"}</span></div>
           <div className="row !py-[15px] text-base"><span className="flex-1 text-ink-2">Daily limit</span><span className="font-semibold">{me?.limitHours ?? basics.defaultLimit} hours</span></div>
           <div className="row !py-[15px] text-base"><span className="flex-1 text-ink-2">Breaks today</span><span className="font-semibold">{Math.round(todays.reduce((t, s) => t + s.break_seconds, 0) / 60)} min</span></div>
         </div>
+        {me ? (
+          <div className="glass min-w-0 px-[22px] py-4">
+            <h2 className="mt-0 mb-1 text-lg font-semibold">Your next 7 days</h2>
+            <ComingShifts agent={me} today={basics.today} absent={absent} />
+          </div>
+        ) : null}
         </div>
       </div>
     </>

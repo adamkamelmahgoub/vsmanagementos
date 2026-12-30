@@ -12,8 +12,10 @@ import { loadMetrics, loadSums } from "@/lib/metrics";
 import { addDays, isoWeekday, periodFor } from "@/lib/pay-period";
 import { scheduleText, type Schedule } from "@/lib/reports";
 import { createClient } from "@/lib/supabase/server";
-import { getBasics, loadAgents } from "@/lib/team";
+import { liveStatus, TONE_CLASS } from "@/lib/live-status";
+import { getBasics, loadAgents, loadShifts } from "@/lib/team";
 import { dayLabel, hoursText, money, rangeLabel } from "@/lib/time";
+import { addToClient, assignClient } from "../../agents/actions";
 import { addTask, removeTask, sendResults, toggleTask } from "../actions";
 
 export const metadata: Metadata = { title: "Client" };
@@ -28,12 +30,12 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/c
   const weekStart = addDays(basics.today, 1 - isoWeekday(basics.today));
   const supabase = await createClient();
 
-  const [{ data: client }, { data: d }, { data: tasks }, { data: moneyRows }, metrics, sums, agents, { data: logins }, { data: schedules }] = await Promise.all([
+  const [{ data: client }, { data: d }, { data: tasks }, { data: moneyRows }, metrics, sums, agents, shifts, { data: logins }, { data: schedules }] = await Promise.all([
     supabase.from("clients").select("id, name, is_active").eq("id", id).maybeSingle(),
     supabase.from("client_details").select("*").eq("client_id", id).maybeSingle(),
     supabase.from("client_tasks").select("id, label, is_done").eq("client_id", id).order("position").order("created_at"),
     supabase.rpc("client_money", { p_from: period.start, p_to: period.end }),
-    loadMetrics({ clientId: id }), loadSums(weekStart, basics.today, { byDay: false, byAgent: false }), loadAgents(),
+    loadMetrics({ clientId: id }), loadSums(weekStart, basics.today, { byDay: false, byAgent: false }), loadAgents(), loadShifts(weekStart < period.start ? weekStart : period.start, period.end),
     supabase.from("profiles").select("id, full_name, email, status").eq("client_id", id).eq("role", "client_viewer").neq("status", "removed"),
     viewer.can("reports")
       ? supabase.from("report_schedules").select("id, name, kind, client_id, recipients, send_time, days, is_on, last_sent_on").eq("client_id", id)
@@ -48,6 +50,8 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/c
   const h = health(metrics, values, weekShare(basics.today, basics.rule.workdays));
   const team = agents.filter((a) => a.clientId === id && a.status !== "removed");
   const canEdit = viewer.can("clients", true);
+  const canAssign = viewer.can("agents", true);
+  const others = agents.filter((a) => a.clientId !== id);
   const targets = metrics.filter((x) => x.target_week || x.show_client);
   const schedule = ((schedules ?? []) as Schedule[]).find((s) => s.is_on) ?? (schedules ?? [])[0] as Schedule | undefined;
   const done = (tasks ?? []).filter((t) => t.is_done).length;
@@ -113,7 +117,6 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/c
                 <span className="flex-1 text-ink-2">Contact</span>
                 <span className="min-w-0 text-right font-semibold break-words">{d?.contact_name ?? "Not set"}{d?.contact_email ? <><br /><span className="font-normal text-ink-2">{d.contact_email}</span></> : null}</span>
               </div>
-              <div className="row"><span className="flex-1 text-ink-2">Agents</span><span className="min-w-0 text-right font-semibold break-words">{team.length ? team.map((a) => a.name).join(", ") : "None assigned"}</span></div>
               <div className="row">
                 <span className="flex-1 text-ink-2">Client login</span>
                 <span className="min-w-0 text-right font-semibold break-words">
@@ -128,6 +131,45 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/c
                 </span>
               </div>
             </div>
+          </Panel>
+
+          <Panel title="Agents">
+            {team.map((a) => {
+              const s = liveStatus(a, shifts, basics);
+              // Only time worked for this client counts here.
+              const mine = shifts.filter((x) => x.agent_id === a.id && x.client_id === id);
+              const sum = (from: string) => hoursText(mine.filter((x) => x.business_date >= from).reduce((t, x) => t + x.worked_seconds, 0));
+              return (
+                <div key={a.id} className="tile flex flex-wrap items-center gap-3 px-4 py-3">
+                  <span className="min-w-0 flex-[1_1_150px]">
+                    <span className="block text-[15px] font-semibold break-words">
+                      {viewer.can("agents") ? <Link href={`/agents/${a.id}`}>{a.name}</Link> : a.name}
+                    </span>
+                    <span className="block text-[13px] text-ink-2">{sum(weekStart)} h this week, {sum(period.start)} h this cycle</span>
+                    <span className={`${TONE_CLASS[s.tone]} mt-1 !text-[13px]`}>{s.label}</span>
+                  </span>
+                  {canAssign ? (
+                    <form action={assignClient.bind(null, a.id, `/clients/${id}`)}>
+                      <SubmitButton className="btn btn-secondary btn-sm" pending="Saving…">Take off</SubmitButton>
+                    </form>
+                  ) : null}
+                </div>
+              );
+            })}
+            {!team.length ? <Empty>No agents on this client yet.</Empty> : null}
+            {canAssign && client.is_active && others.length ? (
+              <form action={addToClient.bind(null, id)} className="flex flex-wrap items-end gap-3 px-1 pt-1">
+                <div className="min-w-0 flex-[1_1_180px]">
+                  <label htmlFor="agent_id" className="label">Add an agent</label>
+                  <select id="agent_id" name="agent_id" required defaultValue="" className="field mt-2">
+                    <option value="" disabled>Choose</option>
+                    {others.map((a) => <option key={a.id} value={a.id}>{a.name}{a.clientName ? ` (moves from ${a.clientName})` : ""}</option>)}
+                  </select>
+                </div>
+                <SubmitButton pending="Adding…">Add</SubmitButton>
+              </form>
+            ) : null}
+            {canAssign ? <div className="hint px-1">An agent works for one client at a time. Hours count for this client from the day they are added.</div> : null}
           </Panel>
 
           <Panel title={`Onboarding, ${done} of ${(tasks ?? []).length}`}>
